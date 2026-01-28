@@ -1,0 +1,23 @@
+# Secrets
+.env
+*.txt
+hugging-face-access-token.txt
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Gradio
+.gradio/
+
+# MLflow
+mlflow.db
+mlruns/
+
+# System
+nul
+.DS_Store
+
+# Cloned repos
+financial-news-analyst-rag/

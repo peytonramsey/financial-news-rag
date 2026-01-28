@@ -1,6 +1,5 @@
 # Secrets
 .env
-*.txt
 hugging-face-access-token.txt
 
 # Python

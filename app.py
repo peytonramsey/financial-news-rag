@@ -19,7 +19,7 @@ from datetime import datetime
 # LLM Backend Configuration
 # Set USE_HF_INFERENCE=true for HuggingFace Spaces deployment
 USE_HF_INFERENCE = os.getenv("USE_HF_INFERENCE", "true").lower() == "true"
-HF_MODEL = "mistralai/Mistral-7B-Instruct-v0.2"
+HF_MODEL = "HuggingFaceH4/zephyr-7b-beta"
 
 # MLflow is optional (disabled in HF Spaces deployment)
 ENABLE_MLFLOW = os.getenv("ENABLE_MLFLOW", "true").lower() == "true" and not USE_HF_INFERENCE
@@ -593,11 +593,11 @@ custom_css = """
 with gr.Blocks(title="Financial News RAG Analyst") as demo:
 
     # Hero Section
-    llm_name = "Mistral-7B" if USE_HF_INFERENCE else "Phi-3 Mini"
+    llm_name = "Zephyr-7B" if USE_HF_INFERENCE else "Phi-3 Mini"
     gr.Markdown(f"""
     # Financial News RAG Analyst with Sentiment Analysis
 
-    Answers questions about recent market news by retrieving and synthesizing information from 100 curated articles across CNBC, Bloomberg, MarketWatch, and Seeking Alpha. Includes sentiment analysis by sector to help you understand market sentiment trends
+    Answers questions about recent market news by retrieving and synthesizing information from 100 curated articles across CNBC, Bloomberg, MarketWatch, and Seeking Alpha. Includes sentiment analysis by sector to help you understand market sentiment trends.
 
     **Powered by:** Retrieval Augmented Generation (RAG) + {llm_name} + FinBERT + ChromaDB
     """)

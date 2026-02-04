@@ -11,10 +11,14 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 import time
 import json
 import os
+import plotly.graph_objects as go
+import numpy as np
+from collections import Counter
+from datetime import datetime
 
 # LLM Backend Configuration
 # Set USE_HF_INFERENCE=true for HuggingFace Spaces deployment
-USE_HF_INFERENCE = os.getenv("USE_HF_INFERENCE", "true").lower() == "true"
+USE_HF_INFERENCE = os.getenv("USE_HF_INFERENCE", "false").lower() == "true"
 HF_MODEL = "HuggingFaceH4/zephyr-7b-beta"
 
 # MLflow is optional (disabled in HF Spaces deployment)
@@ -51,12 +55,32 @@ fintech_theme = gr.themes.Soft(
 # Configuration
 VECTORSTORE_DIR = "data/vectorstore"
 OLLAMA_MODEL = "phi3:mini"
-NUM_RESULTS = 5
 MLFLOW_EXPERIMENT = "financial-news-rag"
 
 # Set up MLflow (if enabled)
 if ENABLE_MLFLOW:
     mlflow.set_experiment(MLFLOW_EXPERIMENT)
+
+
+def format_date(date_str: str) -> str:
+    """
+    Convert ISO date (YYYY-MM-DD) to US format (MM/DD/YYYY).
+
+    Args:
+        date_str: Date string in YYYY-MM-DD format or ISO format
+
+    Returns:
+        Date string in MM/DD/YYYY format, or original if parsing fails
+    """
+    try:
+        # Handle both YYYY-MM-DD and full ISO timestamps
+        if 'T' in date_str:
+            date_obj = datetime.fromisoformat(date_str.replace('Z', '+00:00'))
+        else:
+            date_obj = datetime.strptime(date_str[:10], '%Y-%m-%d')
+        return date_obj.strftime('%m/%d/%Y')
+    except:
+        return date_str
 
 
 def llm_generate(prompt: str, stream: bool = False):
@@ -125,7 +149,7 @@ def get_index_stats():
         # Get date range
         dates = [a.get("published_date", "")[:10] for a in articles if a.get("published_date")]
         dates = sorted([d for d in dates if d])
-        date_range = f"{dates[0]} to {dates[-1]}" if dates else "Unknown"
+        date_range = f"{format_date(dates[0])} to {format_date(dates[-1])}" if dates else "Unknown"
 
         # Estimate chunks (rough: articles * avg chunks per article)
         est_chunks = num_articles * 2  # Rough estimate
@@ -145,8 +169,168 @@ def get_index_stats():
         }
 
 
-def format_sources(docs_with_scores) -> str:
-    """Format source documents for display."""
+def count_unique_sources(docs) -> tuple[int, list]:
+    """Count unique sources and return source names."""
+    seen_urls = set()
+    source_names = []
+    for doc, score in docs:
+        url = doc.metadata.get("url", "")
+        if url and url not in seen_urls:
+            seen_urls.add(url)
+            source_names.append(doc.metadata.get("source", "Unknown"))
+    return len(seen_urls), source_names
+
+
+# ============================================================================
+# SENTIMENT ANALYSIS FUNCTIONS
+# ============================================================================
+
+def aggregate_sentiment_by_sector(docs_with_scores):
+    """
+    Aggregate sentiment scores by sector from retrieved documents.
+
+    Returns:
+        Dictionary with sector sentiment data:
+        {
+            'Technology': {'positive': 0.75, 'negative': 0.15, 'neutral': 0.10, 'count': 3},
+            'Financial': {'positive': 0.30, 'negative': 0.60, 'neutral': 0.10, 'count': 2},
+            ...
+        }
+    """
+    sector_sentiments = {}
+
+    for doc, score in docs_with_scores:
+        sector = doc.metadata.get('sector', 'General Market')
+
+        if sector not in sector_sentiments:
+            sector_sentiments[sector] = {
+                'positive': [],
+                'negative': [],
+                'neutral': [],
+                'count': 0
+            }
+
+        # Collect sentiment scores
+        sector_sentiments[sector]['positive'].append(doc.metadata.get('sentiment_positive', 0.0))
+        sector_sentiments[sector]['negative'].append(doc.metadata.get('sentiment_negative', 0.0))
+        sector_sentiments[sector]['neutral'].append(doc.metadata.get('sentiment_neutral', 0.0))
+        sector_sentiments[sector]['count'] += 1
+
+    # Calculate averages
+    for sector in sector_sentiments:
+        sector_sentiments[sector]['positive'] = np.mean(sector_sentiments[sector]['positive'])
+        sector_sentiments[sector]['negative'] = np.mean(sector_sentiments[sector]['negative'])
+        sector_sentiments[sector]['neutral'] = np.mean(sector_sentiments[sector]['neutral'])
+
+    return sector_sentiments
+
+
+def create_sector_sentiment_chart(sector_sentiments):
+    """
+    Create grouped bar chart showing positive vs negative sentiment by sector.
+
+    Args:
+        sector_sentiments: Dictionary from aggregate_sentiment_by_sector()
+
+    Returns:
+        Plotly figure object
+    """
+    if not sector_sentiments:
+        # Return empty figure if no data
+        fig = go.Figure()
+        fig.update_layout(
+            title='No sentiment data available',
+            height=400
+        )
+        return fig
+
+    sectors = list(sector_sentiments.keys())
+    positive_scores = [sector_sentiments[s]['positive'] for s in sectors]
+    negative_scores = [sector_sentiments[s]['negative'] for s in sectors]
+    counts = [sector_sentiments[s]['count'] for s in sectors]
+
+    fig = go.Figure()
+
+    # Positive bars
+    fig.add_trace(go.Bar(
+        name='Positive',
+        x=sectors,
+        y=positive_scores,
+        marker_color='#22c55e',
+        text=[f"{p:.1%}" for p in positive_scores],
+        textposition='outside',
+        hovertemplate='<b>%{x}</b><br>Positive: %{y:.1%}<extra></extra>'
+    ))
+
+    # Negative bars
+    fig.add_trace(go.Bar(
+        name='Negative',
+        x=sectors,
+        y=negative_scores,
+        marker_color='#ef4444',
+        text=[f"{n:.1%}" for n in negative_scores],
+        textposition='outside',
+        hovertemplate='<b>%{x}</b><br>Negative: %{y:.1%}<extra></extra>'
+    ))
+
+    fig.update_layout(
+        title={
+            'text': 'Sentiment Analysis by Sector',
+            'x': 0.5,
+            'xanchor': 'center',
+            'font': {'size': 16, 'weight': 'bold'}
+        },
+        xaxis_title='Sector',
+        yaxis_title='Sentiment Score',
+        barmode='group',
+        height=450,
+        showlegend=True,
+        hovermode='x unified',
+        plot_bgcolor='white',
+        yaxis=dict(
+            range=[0, 1],
+            tickformat='.0%',
+            gridcolor='#e5e7eb'
+        ),
+        xaxis=dict(
+            tickangle=-45 if len(sectors) > 3 else 0,
+            tickfont=dict(size=11)
+        ),
+        margin=dict(b=140 if len(sectors) > 3 else 100, t=60),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1
+        )
+    )
+
+    # Add article count annotations below each sector - positioned lower to avoid overlap
+    for i, (sector, count) in enumerate(zip(sectors, counts)):
+        fig.add_annotation(
+            x=sector,
+            y=-0.25,
+            text=f"({count} article{'s' if count != 1 else ''})",
+            showarrow=False,
+            font=dict(size=9, color='#6b7280'),
+            xref='x',
+            yref='paper'
+        )
+
+    return fig
+
+
+def format_sources_with_sentiment(docs_with_scores) -> str:
+    """
+    Format source documents with sentiment indicators for HTML display.
+
+    Args:
+        docs_with_scores: List of (document, score) tuples
+
+    Returns:
+        HTML string with formatted sources
+    """
     sources = []
     seen = set()
 
@@ -161,26 +345,70 @@ def format_sources(docs_with_scores) -> str:
         # Convert distance to similarity percentage
         similarity = max(0, (1 - score / 2)) * 100
 
-        source_str = f"**{meta.get('title', 'No Title')}**\n"
-        source_str += f"- Source: {meta.get('source', 'Unknown')}\n"
-        source_str += f"- Date: {meta.get('published_date', 'Unknown')[:10]}\n"
-        source_str += f"- Relevance: {similarity:.0f}%\n"
-        source_str += f"- [Read Article]({url})"
-        sources.append(source_str)
+        # Get sentiment data
+        sentiment_label = meta.get('sentiment_label', 'neutral')
+        sentiment_score = meta.get('sentiment_score', 0.0)
+        sector = meta.get('sector', 'General Market')
 
-    return "\n\n---\n\n".join(sources)
+        # Sentiment colors
+        color_map = {
+            'positive': '#22c55e',
+            'negative': '#ef4444',
+            'neutral': '#94a3b8'
+        }
+
+        color = color_map.get(sentiment_label, '#94a3b8')
+
+        # Build HTML for this source
+        html = f"""
+        <div style='border-left: 4px solid {color}; padding: 12px; margin: 12px 0; background: #f9fafb; border-radius: 4px;'>
+            <div style='margin-bottom: 8px;'>
+                <strong style='font-size: 15px; line-height: 1.4; display: block; word-wrap: break-word; color: #000000;'>{meta.get('title', 'No Title')}</strong>
+            </div>
+            <div style='display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;'>
+                <span style='padding: 3px 8px; background: {color}; color: white; border-radius: 4px; font-size: 12px; font-weight: 500;'>
+                    {sentiment_label.upper()} ({sentiment_score:.0%})
+                </span>
+                <span style='padding: 3px 8px; background: #6366f1; color: white; border-radius: 4px; font-size: 12px;'>
+                    {sector}
+                </span>
+                <span style='padding: 3px 8px; background: #64748b; color: white; border-radius: 4px; font-size: 12px;'>
+                    Relevance: {similarity:.0f}%
+                </span>
+            </div>
+            <div style='font-size: 13px; color: #64748b; margin-bottom: 4px;'>
+                {meta.get('source', 'Unknown')} • {format_date(meta.get('published_date', 'Unknown')[:10])}
+            </div>
+            <a href='{url}' target='_blank' style='font-size: 13px; color: #6366f1; text-decoration: none;'>
+                Read Full Article →
+            </a>
+        </div>
+        """
+        sources.append(html)
+
+    return "".join(sources) if sources else "<p>No sources found.</p>"
 
 
-def count_unique_sources(docs) -> tuple[int, list]:
-    """Count unique sources and return source names."""
-    seen_urls = set()
-    source_names = []
-    for doc, score in docs:
-        url = doc.metadata.get("url", "")
-        if url and url not in seen_urls:
-            seen_urls.add(url)
-            source_names.append(doc.metadata.get("source", "Unknown"))
-    return len(seen_urls), source_names
+def get_overall_sentiment_summary(docs_with_scores) -> dict:
+    """
+    Calculate overall sentiment statistics from retrieved documents.
+
+    Returns:
+        Dictionary with sentiment counts and percentages
+    """
+    sentiments = [doc.metadata.get('sentiment_label', 'neutral') for doc, score in docs_with_scores]
+    sentiment_counts = Counter(sentiments)
+    total = len(sentiments)
+
+    return {
+        'positive_count': sentiment_counts.get('positive', 0),
+        'negative_count': sentiment_counts.get('negative', 0),
+        'neutral_count': sentiment_counts.get('neutral', 0),
+        'positive_pct': (sentiment_counts.get('positive', 0) / total * 100) if total > 0 else 0,
+        'negative_pct': (sentiment_counts.get('negative', 0) / total * 100) if total > 0 else 0,
+        'neutral_pct': (sentiment_counts.get('neutral', 0) / total * 100) if total > 0 else 0,
+        'total': total
+    }
 
 
 def expand_query(original_query: str) -> dict:
@@ -216,10 +444,10 @@ Related terms:"""
 
 
 def answer_question(question: str, num_sources_slider: int, enable_expansion: bool):
-    """Process a question and return answer with detailed metrics."""
+    """Process a question and return answer with detailed metrics and sentiment analysis."""
 
     if not question.strip():
-        yield "", "", "", "", "", "", ""
+        yield "", "", "", "", "", "", "", None
         return
 
     try:
@@ -227,7 +455,7 @@ def answer_question(question: str, num_sources_slider: int, enable_expansion: bo
 
         # Optionally expand query with related terms
         if enable_expansion:
-            yield "Expanding query...", "", "", "", "", "", ""
+            yield "Expanding query...", "", "", "", "", "", "", None
             expansion = expand_query(question)
             expanded_terms = expansion['expanded_terms']
             search_query = expansion['full_query']
@@ -240,28 +468,44 @@ def answer_question(question: str, num_sources_slider: int, enable_expansion: bo
         docs_with_scores = vectorstore.similarity_search_with_score(search_query, k=num_sources_slider)
         retrieval_time = (time.time() - retrieval_start) * 1000
 
-        # Build context
+        # Aggregate sentiment by sector and create chart
+        sector_sentiments = aggregate_sentiment_by_sector(docs_with_scores)
+        sentiment_chart = create_sector_sentiment_chart(sector_sentiments)
+        sentiment_summary = get_overall_sentiment_summary(docs_with_scores)
+
+        # Build context with sentiment awareness
         context = "\n\n---\n\n".join([doc.page_content for doc, score in docs_with_scores])
         num_sources, source_names = count_unique_sources(docs_with_scores)
 
         # Get date range from retrieved docs
         doc_dates = [doc.metadata.get("published_date", "")[:10] for doc, score in docs_with_scores]
         doc_dates = sorted([d for d in doc_dates if d])
-        doc_date_range = f"{doc_dates[0]} to {doc_dates[-1]}" if len(doc_dates) >= 2 else (doc_dates[0] if doc_dates else "N/A")
+        doc_date_range = f"{format_date(doc_dates[0])} to {format_date(doc_dates[-1])}" if len(doc_dates) >= 2 else (format_date(doc_dates[0]) if doc_dates else "N/A")
 
-        # Create prompt
+        # Create sentiment-aware prompt
+        sentiment_context = f"\n\nSENTIMENT OVERVIEW:\n"
+        sentiment_context += f"- {sentiment_summary['positive_count']} positive articles ({sentiment_summary['positive_pct']:.0f}%)\n"
+        sentiment_context += f"- {sentiment_summary['negative_count']} negative articles ({sentiment_summary['negative_pct']:.0f}%)\n"
+        sentiment_context += f"- {sentiment_summary['neutral_count']} neutral articles ({sentiment_summary['neutral_pct']:.0f}%)\n"
+
+        if sector_sentiments:
+            sentiment_context += f"\nBy Sector:\n"
+            for sector, data in sector_sentiments.items():
+                sentiment_context += f"- {sector}: {data['positive']:.0%} positive, {data['negative']:.0%} negative ({data['count']} articles)\n"
+
         prompt = f"""You are a helpful financial news analyst. Use the following news article excerpts to answer the question.
+Consider the sentiment distribution when providing your analysis.
 If you cannot answer based on the provided context, say so clearly.
-
+{sentiment_context}
 Context from news articles:
 {context}
 
 Question: {question}
 
-Provide a clear answer based on the news articles, providing accurate information."""
+Provide a clear answer based on the news articles, acknowledging sentiment trends where relevant."""
 
         # Stream status
-        yield "Analyzing...", "", "", "", "", "", expanded_terms
+        yield "Analyzing...", "", "", "", "", "", expanded_terms, sentiment_chart
 
         # LLM generation with unified interface
         llm_start = time.time()
@@ -270,7 +514,7 @@ Provide a clear answer based on the news articles, providing accurate informatio
 
         for chunk in stream:
             answer += chunk["content"]
-            yield answer, "", "", "", "", "", expanded_terms
+            yield answer, "", "", "", "", "", expanded_terms, sentiment_chart
 
         llm_time = (time.time() - llm_start) * 1000
         total_time = (time.time() - start_time) * 1000
@@ -294,20 +538,20 @@ Provide a clear answer based on the news articles, providing accurate informatio
         # Format outputs
         latency_str = f"{total_time/1000:.1f}s"
         sources_str = f"{num_sources} articles from {unique_outlets} outlets"
-        sources_detail = format_sources(docs_with_scores)
+        sources_detail = format_sources_with_sentiment(docs_with_scores)
 
-        yield answer, latency_str, sources_str, doc_date_range, sources_detail, context, expanded_terms
+        yield answer, latency_str, sources_str, doc_date_range, sources_detail, context, expanded_terms, sentiment_chart
 
     except Exception as e:
         error_msg = f"Error: {str(e)}"
         if not USE_HF_INFERENCE:
             error_msg += "\n\nMake sure Ollama is running with: `ollama serve`"
-        yield error_msg, "", "", "", "", "", ""
+        yield error_msg, "", "", "", "", "", "", None
 
 
 def clear_outputs():
     """Clear all outputs."""
-    return "", "", "", "", "", "", "", ""
+    return "", "", "", "", "", "", "", "", None
 
 
 # Initialize vectorstore
@@ -351,12 +595,14 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     # Hero Section
     llm_name = "Zephyr-7B" if USE_HF_INFERENCE else "Phi-3 Mini"
     gr.Markdown(f"""
-    # Financial News RAG Analyst
+    # Financial News RAG Analyst with Sentiment Analysis
 
     Answers questions about recent market news by retrieving and synthesizing
-    information from 1,500+ articles across CNBC, Bloomberg, MarketWatch, Seeking Alpha, and 10+ other sources.
+    information from 100 curated articles across CNBC, Bloomberg, MarketWatch, and Seeking Alpha.
 
-    **Powered by:** Retrieval Augmented Generation (RAG) + {llm_name} + ChromaDB
+    **NEW:** Includes sentiment analysis by sector to help you understand market sentiment trends.
+
+    **Powered by:** Retrieval Augmented Generation (RAG) + {llm_name} + FinBERT + ChromaDB
     """)
 
     # System Status Dashboard
@@ -414,8 +660,10 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
                 examples=[
                     ["What are the main risks to tech stocks?"],
                     ["What is the Federal Reserve doing about inflation?"],
-                    ["How are tech company earnings performing?"],
-                    ["What are analysts saying about interest rates?"],
+                    ["How is the healthcare sector performing?"],
+                    ["What's the sentiment on energy and oil stocks?"],
+                    ["Are consumers spending more or cutting back?"],
+                    ["Which sectors show the most positive sentiment?"],
                 ],
                 inputs=question_input,
             )
@@ -429,6 +677,12 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
                 elem_id="analysis-output"
             )
 
+            # Sentiment Analysis Chart
+            sentiment_chart_output = gr.Plot(
+                label="Sentiment Analysis by Sector",
+                show_label=True
+            )
+
             # Query metrics
             with gr.Row():
                 latency_display = gr.Textbox(label="Response Time", interactive=False, scale=1, max_lines=2, elem_id="metric-latency")
@@ -437,7 +691,7 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
 
             # Source breakdown
             with gr.Accordion("Source Details & Citations", open=True):
-                sources_output = gr.Markdown()
+                sources_output = gr.HTML()
 
             # Retrieved context
             with gr.Accordion("Retrieved Context (What the AI Saw)", open=False):
@@ -463,14 +717,17 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     with gr.Accordion("Technical Architecture", open=False):
         gr.Markdown(f"""
         ### RAG Pipeline
-        1. **Ingestion:** Finnhub API + NewsAPI → 1,500+ articles from 15+ sources
-        2. **Chunking:** RecursiveCharacterTextSplitter (1000 chars, 100 overlap)
-        3. **Embedding:** sentence-transformers/all-MiniLM-L6-v2 (384 dims)
-        4. **Storage:** ChromaDB with cosine similarity search
-        5. **Query Expansion:** LLM-generated related terms (optional, toggle in Advanced Options)
-        6. **Retrieval:** Top-K semantic search (configurable K)
-        7. **Synthesis:** {LLM_BACKEND}
-        8. **Post-processing:** Source attribution + relevance scoring
+        1. **Ingestion:** Finnhub API + NewsAPI → 100 curated articles from 4+ sources (CNBC, Bloomberg, MarketWatch, Seeking Alpha)
+        2. **Sentiment Analysis:** FinBERT classification (positive/negative/neutral)
+        3. **Sector Classification:** Ticker + keyword-based categorization
+        4. **Chunking:** RecursiveCharacterTextSplitter (1000 chars, 100 overlap)
+        5. **Embedding:** sentence-transformers/all-MiniLM-L6-v2 (384 dims)
+        6. **Storage:** ChromaDB with cosine similarity search + sentiment metadata
+        7. **Query Expansion:** LLM-generated related terms (optional, toggle in Advanced Options)
+        8. **Retrieval:** Top-K semantic search (configurable K)
+        9. **Sentiment Aggregation:** Sector-level sentiment analysis of retrieved docs
+        10. **Synthesis:** {LLM_BACKEND} with sentiment-aware context
+        11. **Post-processing:** Source attribution + relevance scoring + sentiment visualization
 
         ### Infrastructure
         - **LLM Backend:** {LLM_BACKEND}
@@ -494,18 +751,18 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     submit_btn.click(
         fn=answer_question,
         inputs=[question_input, num_sources_slider, enable_expansion_checkbox],
-        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output]
+        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output, sentiment_chart_output]
     )
 
     question_input.submit(
         fn=answer_question,
         inputs=[question_input, num_sources_slider, enable_expansion_checkbox],
-        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output]
+        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output, sentiment_chart_output]
     )
 
     clear_btn.click(
         fn=clear_outputs,
-        outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output]
+        outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output, sentiment_chart_output]
     )
 
 

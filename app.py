@@ -23,8 +23,12 @@ HF_MODEL = config.get('models', 'huggingface_model')
 
 if USE_HF_INFERENCE:
     from huggingface_hub import InferenceClient
-    hf_client = InferenceClient(HF_MODEL, token=os.getenv("HF_TOKEN"))
-    LLM_BACKEND = "HuggingFace Inference API"
+    # New HuggingFace API (Feb 2025) - uses provider routing
+    hf_client = InferenceClient(
+        provider="together",  # Together AI provider for LLMs
+        api_key=os.getenv("HF_TOKEN")
+    )
+    LLM_BACKEND = "HuggingFace Inference API (Together AI)"
 else:
     import ollama
     LLM_BACKEND = "Ollama (local)"
@@ -67,7 +71,12 @@ def format_date(date_str):
 
 def _hf_stream_generator(messages, max_tokens):
     """Generate streaming response from HuggingFace."""
-    for chunk in hf_client.chat_completion(messages=messages, max_tokens=max_tokens, stream=True):
+    for chunk in hf_client.chat_completion(
+        model=HF_MODEL,
+        messages=messages,
+        max_tokens=max_tokens,
+        stream=True
+    ):
         if chunk.choices and chunk.choices[0].delta.content:
             yield {"content": chunk.choices[0].delta.content}
 
@@ -86,7 +95,11 @@ def llm_generate(prompt, stream=False):
         max_tokens = config.get('models', 'max_tokens')
         if stream:
             return _hf_stream_generator(messages, max_tokens)
-        response = hf_client.chat_completion(messages=messages, max_tokens=max_tokens)
+        response = hf_client.chat_completion(
+            model=HF_MODEL,
+            messages=messages,
+            max_tokens=max_tokens
+        )
         return response.choices[0].message.content
     else:
         if stream:

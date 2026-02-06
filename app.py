@@ -21,11 +21,6 @@ config = get_config()
 USE_HF_INFERENCE = os.getenv("USE_HF_INFERENCE", "true").lower() == "true"
 HF_MODEL = config.get('models', 'huggingface_model')
 
-# MLflow is optional (disabled in HF Spaces deployment)
-ENABLE_MLFLOW = os.getenv("ENABLE_MLFLOW", "true").lower() == "true" and not USE_HF_INFERENCE
-if ENABLE_MLFLOW:
-    import mlflow
-
 if USE_HF_INFERENCE:
     from huggingface_hub import InferenceClient
     hf_client = InferenceClient(HF_MODEL, token=os.getenv("HF_TOKEN"))
@@ -55,11 +50,6 @@ fintech_theme = gr.themes.Soft(
 # Configuration
 VECTORSTORE_DIR = config.get('paths', 'vectorstore_dir')
 OLLAMA_MODEL = config.get('models', 'ollama_model')
-MLFLOW_EXPERIMENT = config.get('mlflow', 'experiment_name')
-
-# Set up MLflow (if enabled)
-if ENABLE_MLFLOW:
-    mlflow.set_experiment(MLFLOW_EXPERIMENT)
 
 
 def format_date(date_str):
@@ -366,43 +356,6 @@ def get_overall_sentiment_summary(docs_with_scores):
     }
 
 
-def expand_query(original_query):
-    """Expand query with related financial terms using LLM."""
-    expansion_prompt = f"""Given this financial news query, suggest 3-5 related search terms
-that would help retrieve more comprehensive results. Return ONLY the terms, comma-separated.
-
-Query: {original_query}
-
-Related terms:"""
-
-    try:
-        expanded_terms = llm_generate(expansion_prompt, stream=False).strip()
-
-        # Combine original + expanded for search
-        full_query = f"{original_query} {expanded_terms}"
-
-        return {
-            'original': original_query,
-            'expanded_terms': expanded_terms,
-            'full_query': full_query
-        }
-    except Exception:
-        # Fall back to original query if expansion fails
-        return {
-            'original': original_query,
-            'expanded_terms': '',
-            'full_query': original_query
-        }
-
-
-def _prepare_search_query(question, enable_expansion):
-    """Prepare search query with optional expansion."""
-    if enable_expansion:
-        expansion = expand_query(question)
-        return expansion['full_query'], expansion['expanded_terms']
-    return question, "(disabled)"
-
-
 def _retrieve_documents(search_query, num_sources):
     """Retrieve documents and measure time."""
     start = time.time()
@@ -449,41 +402,17 @@ Question: {question}
 Provide a clear answer based on the news articles, acknowledging sentiment trends where relevant."""
 
 
-def _log_to_mlflow(question, expanded_terms, enable_expansion, num_sources_slider, retrieval_time, llm_time, total_time, num_sources):
-    """Log metrics to MLflow if enabled."""
-    if not ENABLE_MLFLOW:
-        return
-
-    model_name = HF_MODEL if USE_HF_INFERENCE else OLLAMA_MODEL
-    with mlflow.start_run():
-        mlflow.log_param("question", question[:500])
-        mlflow.log_param("expanded_terms", expanded_terms[:500] if expanded_terms else "")
-        mlflow.log_param("model", model_name)
-        mlflow.log_param("llm_backend", LLM_BACKEND)
-        mlflow.log_param("query_expansion_enabled", enable_expansion)
-        mlflow.log_param("num_results_requested", num_sources_slider)
-        mlflow.log_metric("retrieval_time_ms", retrieval_time)
-        mlflow.log_metric("llm_time_ms", llm_time)
-        mlflow.log_metric("total_time_ms", total_time)
-        mlflow.log_metric("num_sources", num_sources)
-
-
-def answer_question(question, num_sources_slider, enable_expansion):
+def answer_question(question, num_sources_slider):
     """Process a question and return answer with detailed metrics and sentiment analysis."""
     if not question.strip():
-        yield "", "", "", "", "", "", "", None
+        yield "", "", "", "", "", "", None
         return
 
     try:
         start_time = time.time()
 
-        # Query expansion
-        if enable_expansion:
-            yield "Expanding query...", "", "", "", "", "", "", None
-        search_query, expanded_terms = _prepare_search_query(question, enable_expansion)
-
         # Retrieval
-        docs_with_scores, retrieval_time = _retrieve_documents(search_query, num_sources_slider)
+        docs_with_scores, retrieval_time = _retrieve_documents(question, num_sources_slider)
 
         # Sentiment analysis
         sector_sentiments = aggregate_sentiment_by_sector(docs_with_scores)
@@ -500,33 +429,29 @@ def answer_question(question, num_sources_slider, enable_expansion):
         prompt = _build_prompt(question, context, sentiment_context)
 
         # LLM generation
-        yield "Analyzing...", "", "", "", "", "", expanded_terms, sentiment_chart
+        yield "Analyzing...", "", "", "", "", "", sentiment_chart
         llm_start = time.time()
         answer = ""
         for chunk in llm_generate(prompt, stream=True):
             answer += chunk["content"]
-            yield answer, "", "", "", "", "", expanded_terms, sentiment_chart
+            yield answer, "", "", "", "", "", sentiment_chart
 
         # Metrics
         llm_time = (time.time() - llm_start) * 1000
         total_time = (time.time() - start_time) * 1000
         unique_outlets = len(set(source_names))
 
-        # Logging
-        _log_to_mlflow(question, expanded_terms, enable_expansion, num_sources_slider,
-                       retrieval_time, llm_time, total_time, num_sources)
-
         # Format and yield final outputs
         latency_str = f"{total_time/1000:.1f}s"
         sources_str = f"{num_sources} articles from {unique_outlets} outlets"
         sources_detail = format_sources_with_sentiment(docs_with_scores)
-        yield answer, latency_str, sources_str, doc_date_range, sources_detail, context, expanded_terms, sentiment_chart
+        yield answer, latency_str, sources_str, doc_date_range, sources_detail, context, sentiment_chart
 
     except Exception as e:
         error_msg = f"Error: {str(e)}"
         if not USE_HF_INFERENCE:
             error_msg += "\n\nMake sure Ollama is running with: `ollama serve`"
-        yield error_msg, "", "", "", "", "", "", None
+        yield error_msg, "", "", "", "", "", None
 
 
 def clear_outputs():
@@ -625,11 +550,6 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
                     label="Number of sources to retrieve",
                     info="More sources = more comprehensive but slower"
                 )
-                enable_expansion_checkbox = gr.Checkbox(
-                    value=True,
-                    label="Enable Query Expansion",
-                    info="Use LLM to add related terms (slower but more comprehensive)"
-                )
 
             # Example questions
             gr.Markdown("### Example Questions")
@@ -679,67 +599,49 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
                     elem_id="context-output"
                 )
 
-            # Query Expansion
-            with gr.Accordion("Query Expansion (Advanced)", open=False):
-                expansion_output = gr.Textbox(
-                    label="Expanded Search Terms",
-                    info="System automatically adds related terms to improve retrieval",
-                    interactive=False,
-                    lines=2
-                )
-
     gr.Markdown("---")
 
     # Technical Details Footer
     with gr.Accordion("Technical Architecture", open=False):
         gr.Markdown(f"""
         ### RAG Pipeline
-        1. **Ingestion:** Finnhub API + NewsAPI → 100 curated articles from 4+ sources (CNBC, Bloomberg, MarketWatch, Seeking Alpha)
+        1. **Ingestion:** Finnhub API → 50+ curated articles with smart filtering and quality scoring
         2. **Sentiment Analysis:** FinBERT classification (positive/negative/neutral)
         3. **Sector Classification:** Ticker + keyword-based categorization
         4. **Chunking:** RecursiveCharacterTextSplitter (1000 chars, 100 overlap)
         5. **Embedding:** sentence-transformers/all-MiniLM-L6-v2 (384 dims)
         6. **Storage:** ChromaDB with cosine similarity search + sentiment metadata
-        7. **Query Expansion:** LLM-generated related terms (optional, toggle in Advanced Options)
-        8. **Retrieval:** Top-K semantic search (configurable K)
-        9. **Sentiment Aggregation:** Sector-level sentiment analysis of retrieved docs
-        10. **Synthesis:** {LLM_BACKEND} with sentiment-aware context
-        11. **Post-processing:** Source attribution + relevance scoring + sentiment visualization
+        7. **Retrieval:** Top-K semantic search (configurable K)
+        8. **Sentiment Aggregation:** Sector-level sentiment analysis of retrieved docs
+        9. **Synthesis:** {LLM_BACKEND} with sentiment-aware context
+        10. **Post-processing:** Source attribution + relevance scoring + sentiment visualization
 
         ### Infrastructure
         - **LLM Backend:** {LLM_BACKEND}
         - **Vector DB:** ChromaDB (persistent storage)
-        - **Experiment Tracking:** MLflow
         - **UI Framework:** Gradio
 
         ### Deployment Modes
         - **Local:** Set `USE_HF_INFERENCE=false` → uses Ollama
         - **HuggingFace Spaces:** Set `USE_HF_INFERENCE=true` → uses HF Inference API
-
-        ### Metrics Logged (MLflow)
-        - Retrieval time, LLM time, total latency
-        - Number of sources retrieved
-        - Query expansion enabled/disabled
-
-        View MLflow dashboard: `mlflow ui` → http://localhost:5000
         """)
 
     # Connect functions
     submit_btn.click(
         fn=answer_question,
-        inputs=[question_input, num_sources_slider, enable_expansion_checkbox],
-        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output, sentiment_chart_output]
+        inputs=[question_input, num_sources_slider],
+        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, sentiment_chart_output]
     )
 
     question_input.submit(
         fn=answer_question,
-        inputs=[question_input, num_sources_slider, enable_expansion_checkbox],
-        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output, sentiment_chart_output]
+        inputs=[question_input, num_sources_slider],
+        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, sentiment_chart_output]
     )
 
     clear_btn.click(
         fn=clear_outputs,
-        outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, expansion_output, sentiment_chart_output]
+        outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, sentiment_chart_output]
     )
 
 

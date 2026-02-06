@@ -3,7 +3,7 @@
 # Model Configuration
 models:
   # LLM Models
-  huggingface_model: "mistralai/Mistral-7B-Instruct-v0.2"
+  huggingface_model: "microsoft/Phi-3-mini-4k-instruct"
   ollama_model: "phi3:mini"
 
   # Embedding Model
@@ -98,12 +98,33 @@ premium_sources:
   - "WSJ"
   - "The Wall Street Journal"
 
-# High Priority Topics (for quality scoring)
+# High Priority Topics (for quality scoring and relevance filtering)
 high_priority_topics:
   - "federal reserve"
   - "fed"
-  - "earnings"
+  - "interest rate"
   - "inflation"
+  - "jerome powell"
+  - "earnings"
+  - "market"
+  - "stock market"
+  - "s&p 500"
+  - "nasdaq"
+  - "dow jones"
+  - "gdp"
+  - "employment"
+  - "unemployment"
+  - "jobs report"
+  - "payroll"
+  - "recession"
+  - "economy"
+  - "economic"
+  - "growth"
+  - "treasury"
+  - "wall street"
+  - "investor"
+  - "analyst"
+  - "outlook"
 
 # Spam Keywords (for filtering)
 spam_keywords:

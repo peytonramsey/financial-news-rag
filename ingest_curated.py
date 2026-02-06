@@ -63,15 +63,8 @@ PRIORITY_TICKERS = {
     'Consumer': ['WMT', 'HD', 'MCD', 'NKE', 'SBUX', 'COST']
 }
 
-PRIORITY_TOPICS = [
-    'federal reserve', 'interest rate', 'inflation', 'fed', 'jerome powell',
-    'earnings', 'market', 'stock market', 's&p 500', 'nasdaq', 'dow jones',
-    'gdp', 'employment', 'unemployment', 'jobs report', 'payroll',
-    'recession', 'economy', 'economic', 'growth', 'treasury',
-    'wall street', 'investor', 'analyst', 'outlook'
-]
-
 SECTOR_QUOTAS = config.get('sector_quotas')
+PRIORITY_TOPICS = config.get('high_priority_topics')
 
 # Scoring weights
 MAX_RECENCY_SCORE = config.get('filtering', 'max_recency_score')

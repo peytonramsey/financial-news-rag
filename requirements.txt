@@ -6,7 +6,6 @@ sentence-transformers>=3.3.1
 gradio>=5.9.1
 requests>=2.32.3
 huggingface_hub>=0.20.0
-mlflow>=2.10.0
 transformers>=4.30.0
 torch>=2.0.0
 plotly>=5.14.0

@@ -22,7 +22,7 @@ A Retrieval-Augmented Generation (RAG) system for answering questions about fina
 
 ## Tech Stack
 
-- **LLM**: Microsoft Phi-3-mini via HuggingFace Inference API
+- **LLM**: HuggingFace Zephyr-7B via Together AI (HuggingFace Inference Providers)
 - **Sentiment Analysis**: FinBERT (ProsusAI/finbert)
 - **Embeddings**: sentence-transformers/all-MiniLM-L6-v2
 - **Vector Store**: ChromaDB

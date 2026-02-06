@@ -7,8 +7,6 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 import time
 import json
 import os
-import plotly.graph_objects as go
-import numpy as np
 from collections import Counter, defaultdict
 from datetime import datetime
 from config_loader import get_config
@@ -154,6 +152,43 @@ def get_index_stats():
         }
 
 
+def get_overall_sentiment_stats():
+    """Calculate overall sentiment distribution across all articles by sector."""
+    try:
+        articles_file = config.get('paths', 'articles_file')
+        with open(articles_file, "r", encoding="utf-8") as f:
+            articles = json.load(f)
+
+        # Group by sector
+        sector_stats = defaultdict(lambda: {'positive': 0, 'negative': 0, 'neutral': 0, 'total': 0})
+
+        for article in articles:
+            sector = article.get('sector', 'General Market')
+            sentiment = article.get('sentiment_label', 'neutral')
+
+            sector_stats[sector][sentiment] += 1
+            sector_stats[sector]['total'] += 1
+
+        # Calculate percentages and format output
+        result = {}
+        for sector, stats in sector_stats.items():
+            total = stats['total']
+            result[sector] = {
+                'positive': stats['positive'],
+                'negative': stats['negative'],
+                'neutral': stats['neutral'],
+                'total': total,
+                'positive_pct': (stats['positive'] / total * 100) if total > 0 else 0,
+                'negative_pct': (stats['negative'] / total * 100) if total > 0 else 0,
+                'neutral_pct': (stats['neutral'] / total * 100) if total > 0 else 0,
+            }
+
+        return result
+    except Exception as e:
+        print(f"Error calculating overall sentiment: {e}")
+        return {}
+
+
 def count_unique_sources(docs):
     """Count unique sources and return source names."""
     seen_urls = set()
@@ -166,129 +201,7 @@ def count_unique_sources(docs):
     return len(seen_urls), source_names
 
 
-# Sentiment analysis functions
-
-def aggregate_sentiment_by_sector(docs_with_scores):
-    """Aggregate sentiment scores by sector."""
-    sector_sentiments = defaultdict(lambda: {'positive': [], 'negative': [], 'neutral': [], 'count': 0})
-
-    for doc, score in docs_with_scores:
-        sector = doc.metadata.get('sector', 'General Market')
-        sector_sentiments[sector]['positive'].append(doc.metadata.get('sentiment_positive', 0.0))
-        sector_sentiments[sector]['negative'].append(doc.metadata.get('sentiment_negative', 0.0))
-        sector_sentiments[sector]['neutral'].append(doc.metadata.get('sentiment_neutral', 0.0))
-        sector_sentiments[sector]['count'] += 1
-
-    # Calculate averages
-    for sector in sector_sentiments:
-        sector_sentiments[sector]['positive'] = np.mean(sector_sentiments[sector]['positive'])
-        sector_sentiments[sector]['negative'] = np.mean(sector_sentiments[sector]['negative'])
-        sector_sentiments[sector]['neutral'] = np.mean(sector_sentiments[sector]['neutral'])
-
-    return sector_sentiments
-
-
-def create_sector_sentiment_chart(sector_sentiments):
-    """Create 100% stacked bar chart for sector sentiment."""
-    if not sector_sentiments:
-        # Return empty figure if no data
-        fig = go.Figure()
-        fig.update_layout(
-            title='No sentiment data available',
-            height=400
-        )
-        return fig
-
-    sectors = list(sector_sentiments.keys())
-    positive_scores = [sector_sentiments[s]['positive'] for s in sectors]
-    negative_scores = [sector_sentiments[s]['negative'] for s in sectors]
-    neutral_scores = [sector_sentiments[s]['neutral'] for s in sectors]
-    counts = [sector_sentiments[s]['count'] for s in sectors]
-
-    fig = go.Figure()
-
-    # Positive bars (bottom of stack)
-    fig.add_trace(go.Bar(
-        name='Positive',
-        x=sectors,
-        y=positive_scores,
-        marker_color='#22c55e',
-        text=[f"{p:.1%}" if p > 0.05 else '' for p in positive_scores],
-        textposition='inside',
-        textfont=dict(color='white', size=11),
-        hovertemplate='<b>%{x}</b><br>Positive: %{y:.1%}<extra></extra>'
-    ))
-
-    # Neutral bars (middle of stack)
-    fig.add_trace(go.Bar(
-        name='Neutral',
-        x=sectors,
-        y=neutral_scores,
-        marker_color='#9ca3af',
-        text=[f"{n:.1%}" if n > 0.05 else '' for n in neutral_scores],
-        textposition='inside',
-        textfont=dict(color='white', size=11),
-        hovertemplate='<b>%{x}</b><br>Neutral: %{y:.1%}<extra></extra>'
-    ))
-
-    # Negative bars (top of stack)
-    fig.add_trace(go.Bar(
-        name='Negative',
-        x=sectors,
-        y=negative_scores,
-        marker_color='#ef4444',
-        text=[f"{n:.1%}" if n > 0.05 else '' for n in negative_scores],
-        textposition='inside',
-        textfont=dict(color='white', size=11),
-        hovertemplate='<b>%{x}</b><br>Negative: %{y:.1%}<extra></extra>'
-    ))
-
-    fig.update_layout(
-        title={
-            'text': 'Sentiment Analysis by Sector',
-            'x': 0.5,
-            'xanchor': 'center',
-            'font': {'size': 16, 'weight': 'bold'}
-        },
-        xaxis_title='Sector',
-        yaxis_title='Sentiment Distribution',
-        barmode='stack',
-        height=450,
-        showlegend=True,
-        hovermode='x unified',
-        plot_bgcolor='white',
-        yaxis=dict(
-            range=[0, 1],
-            tickformat='.0%',
-            gridcolor='#e5e7eb'
-        ),
-        xaxis=dict(
-            tickangle=-45 if len(sectors) > 3 else 0,
-            tickfont=dict(size=11)
-        ),
-        margin=dict(b=140 if len(sectors) > 3 else 100, t=60),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1
-        )
-    )
-
-    # Add article count annotations below each sector - positioned lower to avoid overlap
-    for i, (sector, count) in enumerate(zip(sectors, counts)):
-        fig.add_annotation(
-            x=sector,
-            y=-0.25,
-            text=f"({count} article{'s' if count != 1 else ''})",
-            showarrow=False,
-            font=dict(size=9, color='#6b7280'),
-            xref='x',
-            yref='paper'
-        )
-
-    return fig
+# Sentiment analysis functions removed - sentiment shown on individual article cards
 
 
 def format_sources_with_sentiment(docs_with_scores):
@@ -393,11 +306,6 @@ def _build_sentiment_context(sentiment_summary, sector_sentiments):
     lines.append(f"- {sentiment_summary['negative_count']} negative articles ({sentiment_summary['negative_pct']:.0f}%)")
     lines.append(f"- {sentiment_summary['neutral_count']} neutral articles ({sentiment_summary['neutral_pct']:.0f}%)")
 
-    if sector_sentiments:
-        lines.append("\nBy Sector:")
-        for sector, data in sector_sentiments.items():
-            lines.append(f"- {sector}: {data['positive']:.0%} positive, {data['negative']:.0%} negative ({data['count']} articles)")
-
     return "\n".join(lines)
 
 
@@ -416,9 +324,9 @@ Provide a clear answer based on the news articles, acknowledging sentiment trend
 
 
 def answer_question(question, num_sources_slider):
-    """Process a question and return answer with detailed metrics and sentiment analysis."""
+    """Process a question and return answer with detailed metrics."""
     if not question.strip():
-        yield "", "", "", "", "", "", None
+        yield "", "", "", "", "", ""
         return
 
     try:
@@ -427,9 +335,7 @@ def answer_question(question, num_sources_slider):
         # Retrieval
         docs_with_scores, retrieval_time = _retrieve_documents(question, num_sources_slider)
 
-        # Sentiment analysis
-        sector_sentiments = aggregate_sentiment_by_sector(docs_with_scores)
-        sentiment_chart = create_sector_sentiment_chart(sector_sentiments)
+        # Get sentiment summary for prompt context (not for display)
         sentiment_summary = get_overall_sentiment_summary(docs_with_scores)
 
         # Build context
@@ -437,17 +343,17 @@ def answer_question(question, num_sources_slider):
         num_sources, source_names = count_unique_sources(docs_with_scores)
         doc_date_range = _get_date_range(docs_with_scores)
 
-        # Build prompt
-        sentiment_context = _build_sentiment_context(sentiment_summary, sector_sentiments)
+        # Build prompt with sentiment context
+        sentiment_context = _build_sentiment_context(sentiment_summary, None)
         prompt = _build_prompt(question, context, sentiment_context)
 
         # LLM generation
-        yield "Analyzing...", "", "", "", "", "", sentiment_chart
+        yield "Analyzing...", "", "", "", "", ""
         llm_start = time.time()
         answer = ""
         for chunk in llm_generate(prompt, stream=True):
             answer += chunk["content"]
-            yield answer, "", "", "", "", "", sentiment_chart
+            yield answer, "", "", "", "", ""
 
         # Metrics
         llm_time = (time.time() - llm_start) * 1000
@@ -458,24 +364,25 @@ def answer_question(question, num_sources_slider):
         latency_str = f"{total_time/1000:.1f}s"
         sources_str = f"{num_sources} articles from {unique_outlets} outlets"
         sources_detail = format_sources_with_sentiment(docs_with_scores)
-        yield answer, latency_str, sources_str, doc_date_range, sources_detail, context, sentiment_chart
+        yield answer, latency_str, sources_str, doc_date_range, sources_detail, context
 
     except Exception as e:
         error_msg = f"Error: {str(e)}"
         if not USE_HF_INFERENCE:
             error_msg += "\n\nMake sure Ollama is running with: `ollama serve`"
-        yield error_msg, "", "", "", "", "", None
+        yield error_msg, "", "", "", "", ""
 
 
 def clear_outputs():
     """Clear all outputs."""
-    return "", "", "", "", "", "", "", "", None
+    return "", "", "", "", "", "", ""
 
 
 # Initialize vectorstore
 print("Loading vector store...")
 vectorstore = load_vectorstore()
 stats = get_index_stats()
+overall_sentiment = get_overall_sentiment_stats()
 print("Ready!")
 print(f"LLM Backend: {LLM_BACKEND}")
 
@@ -516,24 +423,41 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     """)
 
     # System Status Dashboard
+    # Calculate overall sentiment summary
+    total_articles = sum(s['total'] for s in overall_sentiment.values())
+    total_positive = sum(s['positive'] for s in overall_sentiment.values())
+    total_negative = sum(s['negative'] for s in overall_sentiment.values())
+    total_neutral = sum(s['neutral'] for s in overall_sentiment.values())
+
+    pos_pct = (total_positive / total_articles * 100) if total_articles > 0 else 0
+    neg_pct = (total_negative / total_articles * 100) if total_articles > 0 else 0
+    neu_pct = (total_neutral / total_articles * 100) if total_articles > 0 else 0
+
     with gr.Row():
         with gr.Column(scale=1):
             gr.Markdown(f"""
-            ### Index Status
+            ### Data Overview
             - **Articles:** {stats['articles']}
             - **Sources:** {stats['sources']}
-            - **Chunks:** ~{stats['chunks']}
+            - **Sectors:** {len(overall_sentiment)}
             - **Date Range:** {stats['date_range']}
-            - **Last Update:** Recently
             """)
 
         with gr.Column(scale=1):
             gr.Markdown(f"""
-            ### Performance
-            - **Avg Latency:** ~3-5s
-            - **Avg Sources/Query:** 4-5
-            - **Embedding Model:** all-MiniLM-L6-v2
-            - **LLM:** {llm_name}
+            ### Overall Sentiment
+            - **Positive:** {pos_pct:.0f}% ({total_positive} articles)
+            - **Neutral:** {neu_pct:.0f}% ({total_neutral} articles)
+            - **Negative:** {neg_pct:.0f}% ({total_negative} articles)
+            """)
+
+        with gr.Column(scale=1):
+            gr.Markdown(f"""
+            ### Models
+            - **LLM:** {llm_name} (8B)
+            - **Provider:** SambaNova Cloud
+            - **Embedding:** all-MiniLM-L6-v2
+            - **Sentiment:** FinBERT
             """)
 
     gr.Markdown("---")
@@ -582,12 +506,6 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
                 elem_id="analysis-output"
             )
 
-            # Sentiment Analysis Chart
-            sentiment_chart_output = gr.Plot(
-                label="Sentiment Analysis by Sector",
-                show_label=True
-            )
-
             # Query metrics
             with gr.Row():
                 latency_display = gr.Textbox(label="Response Time", interactive=False, scale=1, max_lines=2, elem_id="metric-latency")
@@ -614,15 +532,14 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
         gr.Markdown(f"""
         ### RAG Pipeline
         1. **Ingestion:** Finnhub API → 50+ curated articles with smart filtering and quality scoring
-        2. **Sentiment Analysis:** FinBERT classification (positive/negative/neutral)
+        2. **Sentiment Analysis:** FinBERT classification (positive/negative/neutral) per article
         3. **Sector Classification:** Ticker + keyword-based categorization
         4. **Chunking:** RecursiveCharacterTextSplitter (1000 chars, 100 overlap)
         5. **Embedding:** sentence-transformers/all-MiniLM-L6-v2 (384 dims)
         6. **Storage:** ChromaDB with cosine similarity search + sentiment metadata
         7. **Retrieval:** Top-K semantic search (configurable K)
-        8. **Sentiment Aggregation:** Sector-level sentiment analysis of retrieved docs
-        9. **Synthesis:** {LLM_BACKEND} with sentiment-aware context
-        10. **Post-processing:** Source attribution + relevance scoring + sentiment visualization
+        8. **Synthesis:** {LLM_BACKEND} with sentiment-aware context
+        9. **Post-processing:** Source attribution + relevance scoring + individual sentiment labels
 
         ### Infrastructure
         - **LLM Backend:** {LLM_BACKEND}
@@ -638,18 +555,18 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     submit_btn.click(
         fn=answer_question,
         inputs=[question_input, num_sources_slider],
-        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, sentiment_chart_output]
+        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
     )
 
     question_input.submit(
         fn=answer_question,
         inputs=[question_input, num_sources_slider],
-        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, sentiment_chart_output]
+        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
     )
 
     clear_btn.click(
         fn=clear_outputs,
-        outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display, sentiment_chart_output]
+        outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
     )
 
 

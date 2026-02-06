@@ -465,11 +465,6 @@ vectorstore = load_vectorstore()
 stats = get_index_stats()
 print("Ready!")
 print(f"LLM Backend: {LLM_BACKEND}")
-if ENABLE_MLFLOW:
-    print(f"MLflow experiment: {MLFLOW_EXPERIMENT}")
-    print("View logs with: mlflow ui")
-else:
-    print("MLflow: disabled (deployment mode)")
 
 
 # Custom CSS

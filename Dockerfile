@@ -14,6 +14,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY app.py .
+COPY config_loader.py .
+COPY config.yaml .
+COPY sentiment_scorer.py .
+COPY sector_classifier.py .
+COPY ingest_curated.py .
 COPY data/ data/
 
 # Set environment variables for HuggingFace Spaces

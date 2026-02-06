@@ -1,7 +1,4 @@
-"""
-Curated news ingestion with smart filtering.
-Focuses on quality over quantity - targets ~100 high-quality, relevant articles.
-"""
+# Curated news ingestion with smart filtering
 
 import json
 import os
@@ -15,26 +12,29 @@ from sentiment_scorer import SentimentScorer
 from sector_classifier import SectorClassifier
 from difflib import SequenceMatcher
 from collections import Counter
+from dotenv import load_dotenv
+from config_loader import get_config
 
-# ============================================================================
-# CONFIGURATION
-# ============================================================================
+# Load environment variables and config
+load_dotenv()
+config = get_config()
 
-FINNHUB_API_KEY = "d5pr669r01qq2b68s4cgd5pr669r01qq2b68s4d0"
-FINNHUB_BASE_URL = "https://finnhub.io/api/v1"
+# Configuration
 
-OUTPUT_ARTICLES_FILE = "data/articles.json"
-VECTORSTORE_DIR = "data/vectorstore"
+FINNHUB_API_KEY = os.getenv("FINNHUB_API_KEY")
+if not FINNHUB_API_KEY:
+    raise ValueError("FINNHUB_API_KEY not found in environment variables. Please check your .env file.")
+FINNHUB_BASE_URL = config.get('api', 'finnhub_base_url')
 
-CHUNK_SIZE = 1000
-CHUNK_OVERLAP = 100
+OUTPUT_ARTICLES_FILE = config.get('paths', 'articles_file')
+VECTORSTORE_DIR = config.get('paths', 'vectorstore_dir')
 
-# Target article count
-TARGET_ARTICLE_COUNT = 100
+CHUNK_SIZE = config.get('chunking', 'chunk_size')
+CHUNK_OVERLAP = config.get('chunking', 'chunk_overlap')
 
-# ============================================================================
-# TIER 1 SOURCES (Premium Quality Only)
-# ============================================================================
+TARGET_ARTICLE_COUNT = config.get('news_fetching', 'target_article_count')
+
+# Tier 1 sources
 
 TIER_1_SOURCES = {
     # Financial News Gold Standard
@@ -53,9 +53,7 @@ TIER_1_SOURCES = {
     "Investopedia", "TheStreet", "MarketBeat"
 }
 
-# ============================================================================
-# PRIORITY TICKERS & TOPICS
-# ============================================================================
+# Priority tickers and topics
 
 PRIORITY_TICKERS = {
     'Tech': ['AAPL', 'MSFT', 'GOOGL', 'NVDA', 'META', 'AMZN', 'TSLA', 'AMD', 'INTC'],
@@ -73,21 +71,24 @@ PRIORITY_TOPICS = [
     'wall street', 'investor', 'analyst', 'outlook'
 ]
 
-# Sector quotas for balanced coverage
-SECTOR_QUOTAS = {
-    'Technology': 25,
-    'Financial': 25,
-    'Healthcare': 12,
-    'Energy': 8,
-    'Consumer': 10,
-    'General Market': 20
-}
+SECTOR_QUOTAS = config.get('sector_quotas')
 
-# ============================================================================
-# QUALITY FILTERING FUNCTIONS
-# ============================================================================
+# Scoring weights
+MAX_RECENCY_SCORE = config.get('filtering', 'max_recency_score')
+RECENCY_WEIGHT = config.get('filtering', 'recency_weight')
+MAX_CONTENT_SCORE = config.get('filtering', 'max_content_length_score')
+CONTENT_DIVISOR = config.get('filtering', 'content_length_divisor')
+PREMIUM_BONUS = config.get('filtering', 'premium_source_bonus')
+TIER1_BONUS = config.get('filtering', 'tier1_source_bonus')
+BLOCKLIST_PENALTY = config.get('filtering', 'blocklist_penalty')
+PRIORITY_BONUS = config.get('filtering', 'priority_topic_bonus')
+PREMIUM_SOURCES = config.get('premium_sources')
+HIGH_PRIORITY_TOPICS = config.get('high_priority_topics')
+TITLE_SIMILARITY_THRESHOLD = config.get('filtering', 'title_similarity_threshold')
 
-# Blocklist of low-quality sources (instead of whitelist)
+# Quality filtering functions
+
+# Blocklist of low-quality sources
 BLOCKLIST_SOURCES = {
     'PR Newswire', 'Business Wire', 'GlobeNewswire', 'Newsfile',
     'AccessWire', 'PRWeb', 'Benzinga', 'Zacks',  # Often press releases
@@ -95,53 +96,49 @@ BLOCKLIST_SOURCES = {
 }
 
 
-def is_blocked_source(source_name: str) -> bool:
-    """Check if source is in blocklist"""
+def is_blocked_source(source_name):
     return source_name in BLOCKLIST_SOURCES
 
 
-def is_high_quality_article(article: dict, debug=False) -> bool:
-    """
-    Multi-criteria quality check:
-    1. Sufficient length (min 100 chars - REDUCED from 200)
-    2. Meaningful title (min 15 chars - REDUCED from 20)
-    3. Not promotional/sponsored
-    4. Not too old (last 90 days - INCREASED from 60)
-    5. Not in blocklist
-    """
+def is_high_quality_article(article, debug=False):
+    """Multi-criteria quality check for articles."""
     content = article.get('content', '') or article.get('summary', '')
     title = article.get('title', '') or article.get('headline', '')
     source = article.get('source', '')
+
+    min_content_length = config.get('filtering', 'min_content_length')
+    min_title_length = config.get('filtering', 'min_title_length')
+    max_age_days = config.get('filtering', 'max_article_age_days')
+    spam_keywords = config.get('spam_keywords')
 
     # Must NOT be in blocklist
     if is_blocked_source(source):
         if debug: print(f"  FILTERED: Blocklist - {source}")
         return False
 
-    # Length check - RELAXED to 100 chars
-    if len(content) < 100:
+    # Length check
+    if len(content) < min_content_length:
         if debug: print(f"  FILTERED: Too short ({len(content)} chars) - {title[:50]}")
         return False
 
-    # Title check - RELAXED to 15 chars
-    if len(title) < 15:
+    # Title check
+    if len(title) < min_title_length:
         if debug: print(f"  FILTERED: Title too short ({len(title)} chars)")
         return False
 
     # Promotional content check
-    spam_keywords = ['sponsored', 'advertisement', 'promoted', 'partner content', 'press release']
     text_lower = (title + content).lower()
     if any(kw in text_lower for kw in spam_keywords):
         if debug: print(f"  FILTERED: Spam keyword - {title[:50]}")
         return False
 
-    # Recency check - RELAXED to 90 days
+    # Recency check
     published_date = article.get('published_date', '')
     if published_date:
         try:
             pub_datetime = datetime.fromisoformat(published_date.replace('Z', '+00:00'))
             days_old = (datetime.now(pub_datetime.tzinfo) - pub_datetime).days
-            if days_old > 90:
+            if days_old > max_age_days:
                 if debug: print(f"  FILTERED: Too old ({days_old} days) - {title[:50]}")
                 return False
         except:
@@ -150,11 +147,8 @@ def is_high_quality_article(article: dict, debug=False) -> bool:
     return True
 
 
-def is_relevant_article(article: dict) -> bool:
-    """
-    Check if article covers priority topics or entities.
-    Must be about major companies, economic indicators, or market movements.
-    """
+def is_relevant_article(article):
+    """Check if article covers priority topics or entities."""
     text = (article.get('title', '') + ' ' + article.get('content', '')).lower()
 
     # Check for priority tickers
@@ -169,11 +163,8 @@ def is_relevant_article(article: dict) -> bool:
     return False
 
 
-def calculate_quality_score(article: dict) -> float:
-    """
-    Calculate quality score for ranking articles.
-    Higher score = better quality.
-    """
+def calculate_quality_score(article):
+    """Calculate quality score for ranking articles."""
     score = 0.0
 
     # Recency bonus (newer = better)
@@ -182,68 +173,71 @@ def calculate_quality_score(article: dict) -> float:
         try:
             pub_datetime = datetime.fromisoformat(published_date.replace('Z', '+00:00'))
             days_old = (datetime.now(pub_datetime.tzinfo) - pub_datetime).days
-            # Exponential decay: recent articles get high scores
-            score += max(0, 100 - days_old * 2)
+            score += max(0, MAX_RECENCY_SCORE - days_old * RECENCY_WEIGHT)
         except:
             score += 20  # Default if date parsing fails
 
     # Content length bonus (longer = more substantial, up to a point)
     content_length = len(article.get('content', ''))
-    score += min(50, content_length / 20)  # Max 50 points
+    score += min(MAX_CONTENT_SCORE, content_length / CONTENT_DIVISOR)
 
     # Source tier bonus
     source = article.get('source', '')
-    premium_sources = ["Bloomberg", "Reuters", "Financial Times", "WSJ", "The Wall Street Journal"]
-    if source in premium_sources:
-        score += 30
+    if source in PREMIUM_SOURCES:
+        score += PREMIUM_BONUS
     elif source in TIER_1_SOURCES:
-        score += 15
-    # Penalty for blocklisted sources (shouldn't happen after filtering, but just in case)
+        score += TIER1_BONUS
     elif is_blocked_source(source):
-        score -= 50
+        score -= BLOCKLIST_PENALTY
 
     # Priority topic bonus
     text = (article.get('title', '') + ' ' + article.get('content', '')).lower()
-    high_priority = ['federal reserve', 'fed', 'earnings', 'inflation']
-    if any(topic in text for topic in high_priority):
-        score += 20
+    if any(topic in text for topic in HIGH_PRIORITY_TOPICS):
+        score += PRIORITY_BONUS
 
     return score
 
 
-def deduplicate_by_title(articles: list[dict]) -> list[dict]:
-    """
-    Remove duplicate articles based on title similarity.
-    Keep the highest quality version of similar articles.
-    """
+def deduplicate_by_title(articles):
+    """Remove duplicate articles based on title similarity."""
     unique_articles = []
-    seen_titles = []
+    seen_titles_exact = set()
+    seen_titles_fuzzy = []
 
     # Sort by quality score first
     sorted_articles = sorted(articles, key=calculate_quality_score, reverse=True)
 
     for article in sorted_articles:
         title = article.get('title', '').lower().strip()
+        if not title:
+            continue
 
-        # Check title similarity with existing articles
+        # Fast exact match check
+        if title in seen_titles_exact:
+            continue
+
+        # Fuzzy match check for similar titles
         is_duplicate = False
-        for seen_title in seen_titles:
+        for seen_title in seen_titles_fuzzy:
+            # Skip if length difference is too large
+            if abs(len(title) - len(seen_title)) > len(title) * 0.3:
+                continue
+
             similarity = SequenceMatcher(None, title, seen_title).ratio()
-            if similarity > 0.75:  # 75% similar = duplicate
+            if similarity > TITLE_SIMILARITY_THRESHOLD:
                 is_duplicate = True
                 break
 
-        if not is_duplicate and title:
+        if not is_duplicate:
             unique_articles.append(article)
-            seen_titles.append(title)
+            seen_titles_exact.add(title)
+            seen_titles_fuzzy.append(title)
 
     return unique_articles
 
 
-def select_diverse_articles(articles: list[dict], sector_classifier, target_count: int = 100) -> list[dict]:
-    """
-    Select articles with balanced sector coverage according to quotas.
-    """
+def select_diverse_articles(articles, sector_classifier, target_count=100):
+    """Select articles with balanced sector coverage."""
     selected = []
     sector_counts = {sector: 0 for sector in SECTOR_QUOTAS}
 
@@ -271,11 +265,9 @@ def select_diverse_articles(articles: list[dict], sector_classifier, target_coun
     return selected
 
 
-# ============================================================================
-# FINNHUB API FUNCTIONS
-# ============================================================================
+# Finnhub API functions
 
-def fetch_finnhub_general_news(days_back: int = 7) -> list[dict]:
+def fetch_finnhub_general_news(days_back=7):
     """Fetch general market news from Finnhub."""
     url = f"{FINNHUB_BASE_URL}/news"
     params = {"category": "general", "token": FINNHUB_API_KEY}
@@ -289,7 +281,7 @@ def fetch_finnhub_general_news(days_back: int = 7) -> list[dict]:
         return []
 
 
-def fetch_finnhub_company_news(symbol: str, days_back: int = 14) -> list[dict]:
+def fetch_finnhub_company_news(symbol, days_back=14):
     """Fetch company-specific news from Finnhub."""
     url = f"{FINNHUB_BASE_URL}/company-news"
 
@@ -312,7 +304,7 @@ def fetch_finnhub_company_news(symbol: str, days_back: int = 14) -> list[dict]:
         return []
 
 
-def process_finnhub_articles(raw_articles: list[dict]) -> list[dict]:
+def process_finnhub_articles(raw_articles):
     """Convert Finnhub articles to standard format."""
     processed = []
     seen_urls = set()
@@ -326,7 +318,8 @@ def process_finnhub_articles(raw_articles: list[dict]) -> list[dict]:
         summary = article.get("summary", "")
         headline = article.get("headline", "")
 
-        if not summary or len(summary) < 50:
+        min_summary_length = config.get('filtering', 'min_summary_length')
+        if not summary or len(summary) < min_summary_length:
             continue
 
         seen_urls.add(url)
@@ -350,17 +343,20 @@ def process_finnhub_articles(raw_articles: list[dict]) -> list[dict]:
     return processed
 
 
-def fetch_all_articles() -> list[dict]:
+def fetch_all_articles():
     """Fetch articles from Finnhub API for priority tickers."""
     print("\n" + "=" * 50)
-    print("FETCHING ARTICLES FROM FINNHUB")
+    print("Fetching articles from Finnhub")
     print("=" * 50)
 
     all_articles = []
 
     # Fetch general market news
+    general_days = config.get('news_fetching', 'general_news_days_back')
+    company_days = config.get('news_fetching', 'company_news_days_back')
+
     print("\nFetching general market news...")
-    general = fetch_finnhub_general_news(days_back=7)
+    general = fetch_finnhub_general_news(days_back=general_days)
     all_articles.extend(general)
     print(f"  General news: {len(general)} articles")
 
@@ -371,7 +367,7 @@ def fetch_all_articles() -> list[dict]:
 
     print(f"\nFetching news for {len(all_tickers)} priority tickers...")
     for ticker in all_tickers:
-        company_articles = fetch_finnhub_company_news(ticker, days_back=14)
+        company_articles = fetch_finnhub_company_news(ticker, days_back=company_days)
         all_articles.extend(company_articles)
         print(f"  {ticker}: {len(company_articles)} articles")
 
@@ -382,38 +378,31 @@ def fetch_all_articles() -> list[dict]:
     return processed
 
 
-# ============================================================================
-# SMART FILTERING PIPELINE
-# ============================================================================
+# Smart filtering
 
-def apply_smart_filters(articles: list[dict]) -> list[dict]:
-    """
-    Apply multi-stage filtering to get high-quality, relevant articles.
-
-    Pipeline:
-    1. Quality filter (Tier 1 sources, length, recency)
-    2. Relevance filter (priority topics/tickers)
-    3. Deduplication (similar titles)
-    4. Diversity selection (balanced sectors)
-    """
+def apply_smart_filters(articles):
+    """Apply multi-stage filtering to get high-quality, relevant articles."""
     print("\n" + "=" * 50)
-    print("SMART FILTERING PIPELINE")
+    print("Smart filtering")
     print("=" * 50)
 
-    print(f"\nStage 1: Quality filter...")
+    print(f"\nQuality filter...")
     print(f"  Input: {len(articles)} articles")
     quality_articles = [a for a in articles if is_high_quality_article(a)]
-    print(f"  Output: {len(quality_articles)} articles (min 100 chars, 15+ char title, <90 days old, not blocklisted)")
+    min_content = config.get('filtering', 'min_content_length')
+    min_title = config.get('filtering', 'min_title_length')
+    max_age = config.get('filtering', 'max_article_age_days')
+    print(f"  Output: {len(quality_articles)} articles (min {min_content} chars, {min_title}+ char title, <{max_age} days old, not blocklisted)")
 
-    print(f"\nStage 2: Relevance filter...")
+    print(f"\nRelevance filter...")
     relevant_articles = [a for a in quality_articles if is_relevant_article(a)]
     print(f"  Output: {len(relevant_articles)} articles (priority topics/tickers)")
 
-    print(f"\nStage 3: Deduplication...")
+    print(f"\nDeduplication...")
     unique_articles = deduplicate_by_title(relevant_articles)
     print(f"  Output: {len(unique_articles)} unique articles")
 
-    print(f"\nStage 4: Diversity selection...")
+    print(f"\nDiversity selection...")
     sector_classifier = SectorClassifier()
     selected_articles = select_diverse_articles(unique_articles, sector_classifier, TARGET_ARTICLE_COUNT)
     print(f"  Output: {len(selected_articles)} articles (balanced across sectors)")
@@ -421,14 +410,12 @@ def apply_smart_filters(articles: list[dict]) -> list[dict]:
     return selected_articles
 
 
-# ============================================================================
-# ENRICHMENT & VECTORSTORE
-# ============================================================================
+# Enrichment and vectorstore
 
-def enrich_articles(articles: list[dict]) -> list[dict]:
+def enrich_articles(articles):
     """Add sentiment and sector metadata."""
     print("\n" + "=" * 50)
-    print("ENRICHING ARTICLES")
+    print("Enriching articles")
     print("=" * 50)
 
     scorer = SentimentScorer()
@@ -466,10 +453,10 @@ def enrich_articles(articles: list[dict]) -> list[dict]:
     return enriched
 
 
-def chunk_and_build_vectorstore(articles: list[dict]):
+def chunk_and_build_vectorstore(articles):
     """Chunk articles and build vectorstore."""
     print("\n" + "=" * 50)
-    print("BUILDING VECTORSTORE")
+    print("Building vectorstore")
     print("=" * 50)
 
     # Chunk articles
@@ -507,7 +494,8 @@ def chunk_and_build_vectorstore(articles: list[dict]):
     if os.path.exists(VECTORSTORE_DIR):
         shutil.rmtree(VECTORSTORE_DIR)
 
-    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+    embedding_model = config.get('models', 'embedding_model')
+    embeddings = HuggingFaceEmbeddings(model_name=embedding_model)
     vectorstore = Chroma.from_texts(
         texts=chunks,
         embedding=embeddings,
@@ -519,37 +507,35 @@ def chunk_and_build_vectorstore(articles: list[dict]):
     return vectorstore
 
 
-# ============================================================================
-# MAIN
-# ============================================================================
+# Main
 
 def main():
     print("=" * 60)
-    print("CURATED NEWS INGESTION")
+    print("Curated news ingestion")
     print(f"Target: {TARGET_ARTICLE_COUNT} high-quality articles")
     print("=" * 60)
 
-    # 1. Fetch articles
+    # Fetch articles
     raw_articles = fetch_all_articles()
 
-    # 2. Smart filtering
+    # Smart filtering
     filtered_articles = apply_smart_filters(raw_articles)
 
-    # 3. Enrich with sentiment & sector
+    # Enrich with sentiment and sector
     enriched_articles = enrich_articles(filtered_articles)
 
-    # 4. Save
+    # Save
     os.makedirs(os.path.dirname(OUTPUT_ARTICLES_FILE), exist_ok=True)
     with open(OUTPUT_ARTICLES_FILE, "w", encoding="utf-8") as f:
         json.dump(enriched_articles, f, indent=2, ensure_ascii=False)
     print(f"\nSaved {len(enriched_articles)} articles to {OUTPUT_ARTICLES_FILE}")
 
-    # 5. Build vectorstore
+    # Build vectorstore
     vectorstore = chunk_and_build_vectorstore(enriched_articles)
 
-    # 6. Test
+    # Test
     print("\n" + "=" * 50)
-    print("TESTING")
+    print("Testing")
     print("=" * 50)
     results = vectorstore.similarity_search("What is the Fed doing about inflation?", k=3)
     print(f"Test query results:")
@@ -557,7 +543,7 @@ def main():
         print(f"  {i+1}. [{r.metadata['sector']}] {r.metadata['title'][:60]}...")
 
     print("\n" + "=" * 60)
-    print("DONE!")
+    print("Done!")
     print("=" * 60)
 
 

@@ -1,10 +1,9 @@
-"""
-Sector classification module for financial news articles.
-Maps articles to sectors based on tickers and keywords.
-"""
+# Sector classification for financial news articles
 
-from typing import Dict, List, Optional
 import re
+from config_loader import get_config
+
+config = get_config()
 
 
 # Comprehensive ticker to sector mapping
@@ -96,27 +95,15 @@ SECTOR_KEYWORDS = {
 
 
 class SectorClassifier:
-    """
-    Classifies financial news articles into sectors.
-    Uses ticker symbols and keyword matching.
-    """
+    """Classifies financial news articles into sectors."""
 
     def __init__(self):
         self.ticker_to_sector = TICKER_TO_SECTOR
         self.sector_keywords = SECTOR_KEYWORDS
 
-    def extract_tickers(self, text: str) -> List[str]:
-        """
-        Extract potential ticker symbols from text.
-        Looks for 1-5 uppercase letter sequences.
-
-        Args:
-            text: Text to extract tickers from
-
-        Returns:
-            List of potential ticker symbols
-        """
-        # Match 1-5 uppercase letters (potential tickers)
+    def extract_tickers(self, text):
+        """Extract potential ticker symbols from text."""
+        # Match 1-5 uppercase letters
         pattern = r'\b[A-Z]{1,5}\b'
         matches = re.findall(pattern, text)
 
@@ -124,16 +111,8 @@ class SectorClassifier:
         tickers = [m for m in matches if m in self.ticker_to_sector]
         return list(set(tickers))  # Remove duplicates
 
-    def classify_by_keywords(self, text: str) -> Dict[str, int]:
-        """
-        Score each sector based on keyword matches.
-
-        Args:
-            text: Text to analyze
-
-        Returns:
-            Dictionary of {sector: match_count}
-        """
+    def classify_by_keywords(self, text):
+        """Score each sector based on keyword matches."""
         text_lower = text.lower()
         sector_scores = {}
 
@@ -144,22 +123,8 @@ class SectorClassifier:
 
         return sector_scores
 
-    def classify_article(self, article: Dict) -> str:
-        """
-        Classify an article into a sector.
-
-        Priority:
-        1. Ticker symbols (most reliable)
-        2. Keyword matching in title (weighted higher)
-        3. Keyword matching in content
-        4. Default to 'General Market'
-
-        Args:
-            article: Article dictionary with 'title' and 'content' keys
-
-        Returns:
-            Sector name
-        """
+    def classify_article(self, article):
+        """Classify an article into a sector."""
         title = article.get('title', '')
         content = article.get('content', '')
         combined_text = f"{title} {content}"
@@ -175,8 +140,9 @@ class SectorClassifier:
         # Strategy 2: Check title keywords (higher weight)
         title_scores = self.classify_by_keywords(title)
         if title_scores:
-            # Multiply by 3 for title importance
-            title_scores = {k: v * 3 for k, v in title_scores.items()}
+            # Multiply by weight for title importance
+            title_weight = config.get('filtering', 'title_keyword_weight')
+            title_scores = {k: v * title_weight for k, v in title_scores.items()}
             sectors_found.append(max(title_scores, key=title_scores.get))
 
         # Strategy 3: Check content keywords
@@ -192,14 +158,6 @@ class SectorClassifier:
         # Default
         return 'General Market'
 
-    def classify_batch(self, articles: List[Dict]) -> List[str]:
-        """
-        Classify multiple articles.
-
-        Args:
-            articles: List of article dictionaries
-
-        Returns:
-            List of sector names
-        """
+    def classify_batch(self, articles):
+        """Classify multiple articles."""
         return [self.classify_article(article) for article in articles]

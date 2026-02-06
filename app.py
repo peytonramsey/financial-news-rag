@@ -415,15 +415,12 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     # Hero Section
     llm_name = "Llama-3.1-8B-Instruct" if USE_HF_INFERENCE else "Phi-3 Mini"
     gr.Markdown(f"""
-    # Financial News RAG Analyst with Sentiment Analysis
+    # Financial News RAG Analyst
 
-    Answers questions about recent market news by retrieving and synthesizing information from 100 curated articles across CNBC, Bloomberg, MarketWatch, and Seeking Alpha. Includes sentiment analysis by sector to help you understand market sentiment trends.
-
-    **Powered by:** Retrieval Augmented Generation (RAG) + {llm_name} + FinBERT + ChromaDB
+    Ask questions about recent market news and get AI-powered analysis with sentiment insights.
     """)
 
-    # System Status Dashboard
-    # Calculate overall sentiment summary
+    # Compact Dashboard - inline format
     total_articles = sum(s['total'] for s in overall_sentiment.values())
     total_positive = sum(s['positive'] for s in overall_sentiment.values())
     total_negative = sum(s['negative'] for s in overall_sentiment.values())
@@ -433,32 +430,11 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     neg_pct = (total_negative / total_articles * 100) if total_articles > 0 else 0
     neu_pct = (total_neutral / total_articles * 100) if total_articles > 0 else 0
 
-    with gr.Row():
-        with gr.Column(scale=1):
-            gr.Markdown(f"""
-            ### Data Overview
-            - **Articles:** {stats['articles']}
-            - **Sources:** {stats['sources']}
-            - **Sectors:** {len(overall_sentiment)}
-            - **Date Range:** {stats['date_range']}
-            """)
-
-        with gr.Column(scale=1):
-            gr.Markdown(f"""
-            ### Overall Sentiment
-            - **Positive:** {pos_pct:.0f}% ({total_positive} articles)
-            - **Neutral:** {neu_pct:.0f}% ({total_neutral} articles)
-            - **Negative:** {neg_pct:.0f}% ({total_negative} articles)
-            """)
-
-        with gr.Column(scale=1):
-            gr.Markdown(f"""
-            ### Models
-            - **LLM:** {llm_name} (8B)
-            - **Provider:** SambaNova Cloud
-            - **Embedding:** all-MiniLM-L6-v2
-            - **Sentiment:** FinBERT
-            """)
+    gr.Markdown(f"""
+    **Data:** {stats['articles']} articles · {stats['sources']} sources · {len(overall_sentiment)} sectors · {stats['date_range']} |
+    **Sentiment:** {pos_pct:.0f}% Positive, {neu_pct:.0f}% Neutral, {neg_pct:.0f}% Negative |
+    **Models:** {llm_name} via SambaNova, FinBERT sentiment, MiniLM embeddings
+    """)
 
     gr.Markdown("---")
 

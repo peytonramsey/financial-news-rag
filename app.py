@@ -25,10 +25,10 @@ if USE_HF_INFERENCE:
     from huggingface_hub import InferenceClient
     # New HuggingFace API (Feb 2025) - uses provider routing
     hf_client = InferenceClient(
-        provider="together",  # Together AI provider for LLMs
+        provider="sambanova",  # SambaNova provider for LLMs
         api_key=os.getenv("HF_TOKEN")
     )
-    LLM_BACKEND = "HuggingFace Inference API (Together AI)"
+    LLM_BACKEND = "HuggingFace Inference API (SambaNova)"
 else:
     import ollama
     LLM_BACKEND = "Ollama (local)"
@@ -506,7 +506,7 @@ custom_css = """
 with gr.Blocks(title="Financial News RAG Analyst") as demo:
 
     # Hero Section
-    llm_name = "Mistral-7B-Instruct" if USE_HF_INFERENCE else "Phi-3 Mini"
+    llm_name = "Llama-3.1-8B-Instruct" if USE_HF_INFERENCE else "Phi-3 Mini"
     gr.Markdown(f"""
     # Financial News RAG Analyst with Sentiment Analysis
 

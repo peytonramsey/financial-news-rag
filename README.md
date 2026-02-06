@@ -22,7 +22,7 @@ A Retrieval-Augmented Generation (RAG) system for answering questions about fina
 
 ## Tech Stack
 
-- **LLM**: Mistral-7B-Instruct via Together AI (HuggingFace Inference Providers)
+- **LLM**: Meta Llama-3.1-8B-Instruct via SambaNova (HuggingFace Inference Providers)
 - **Sentiment Analysis**: FinBERT (ProsusAI/finbert)
 - **Embeddings**: sentence-transformers/all-MiniLM-L6-v2
 - **Vector Store**: ChromaDB

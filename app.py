@@ -431,8 +431,10 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     neu_pct = (total_neutral / total_articles * 100) if total_articles > 0 else 0
 
     gr.Markdown(f"""
-    **Data:** {stats['articles']} articles · {stats['sources']} sources · {len(overall_sentiment)} sectors · {stats['date_range']} |
-    **Sentiment:** {pos_pct:.0f}% Positive, {neu_pct:.0f}% Neutral, {neg_pct:.0f}% Negative |
+    **Data:** {stats['articles']} articles · {stats['sources']} sources · {len(overall_sentiment)} sectors · {stats['date_range']}
+    
+    **Sentiment:** {pos_pct:.0f}% Positive, {neu_pct:.0f}% Neutral, {neg_pct:.0f}% Negative
+
     **Models:** {llm_name} via SambaNova, FinBERT sentiment, MiniLM embeddings
     """)
 

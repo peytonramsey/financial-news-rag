@@ -1,11 +1,9 @@
-# RAG System Configuration
+## RAG System Configuration
 
-# ============================================================================
 # Model Configuration
-# ============================================================================
 models:
   # LLM Models
-  huggingface_model: "HuggingFaceH4/zephyr-7b-beta"
+  huggingface_model: "mistralai/Mistral-7B-Instruct-v0.2"
   ollama_model: "phi3:mini"
 
   # Embedding Model
@@ -19,29 +17,21 @@ models:
   max_tokens: 500
   max_length: 512
 
-# ============================================================================
 # File Paths
-# ============================================================================
 paths:
   articles_file: "data/articles.json"
   vectorstore_dir: "data/vectorstore"
 
-# ============================================================================
 # API Configuration
-# ============================================================================
 api:
   finnhub_base_url: "https://finnhub.io/api/v1"
 
-# ============================================================================
 # Chunking Configuration
-# ============================================================================
 chunking:
   chunk_size: 1000
   chunk_overlap: 100
 
-# ============================================================================
 # Article Filtering Thresholds
-# ============================================================================
 filtering:
   # Content length requirements
   min_content_length: 100
@@ -67,17 +57,13 @@ filtering:
   # Sector classification
   title_keyword_weight: 3  # Multiply title keyword matches by this
 
-# ============================================================================
 # News Fetching Configuration
-# ============================================================================
 news_fetching:
   target_article_count: 50
   general_news_days_back: 7
   company_news_days_back: 14
 
-# ============================================================================
 # Sector Quotas (Target distribution)
-# ============================================================================
 sector_quotas:
   Technology: 25
   Financial: 25
@@ -86,9 +72,7 @@ sector_quotas:
   Consumer: 10
   General Market: 20
 
-# ============================================================================
 # RAG Query Configuration
-# ============================================================================
 rag:
   default_num_sources: 5
   min_sources: 3
@@ -98,21 +82,15 @@ rag:
   # Similarity scoring
   similarity_distance_divisor: 2  # Used in: (1 - score / divisor) * 100
 
-# ============================================================================
 # MLflow Configuration
-# ============================================================================
 mlflow:
   experiment_name: "financial-news-rag"
 
-# ============================================================================
 # Batch Processing
-# ============================================================================
 batch:
   sentiment_batch_size: 8
 
-# ============================================================================
 # Premium Sources (for quality scoring)
-# ============================================================================
 premium_sources:
   - "Bloomberg"
   - "Reuters"
@@ -120,18 +98,14 @@ premium_sources:
   - "WSJ"
   - "The Wall Street Journal"
 
-# ============================================================================
 # High Priority Topics (for quality scoring)
-# ============================================================================
 high_priority_topics:
   - "federal reserve"
   - "fed"
   - "earnings"
   - "inflation"
 
-# ============================================================================
 # Spam Keywords (for filtering)
-# ============================================================================
 spam_keywords:
   - "sponsored"
   - "advertisement"

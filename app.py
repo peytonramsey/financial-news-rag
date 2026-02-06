@@ -506,7 +506,7 @@ custom_css = """
 with gr.Blocks(title="Financial News RAG Analyst") as demo:
 
     # Hero Section
-    llm_name = "Zephyr-7B" if USE_HF_INFERENCE else "Phi-3 Mini"
+    llm_name = "Mistral-7B-Instruct" if USE_HF_INFERENCE else "Phi-3 Mini"
     gr.Markdown(f"""
     # Financial News RAG Analyst with Sentiment Analysis
 

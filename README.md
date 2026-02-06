@@ -23,7 +23,7 @@ A Retrieval-Augmented Generation (RAG) system for answering questions about fina
 
 ## Tech Stack
 
-- **LLM**: Zephyr-7B via HuggingFace Inference API
+- **LLM**: Mistral-7B-Instruct via HuggingFace Inference API
 - **Sentiment Analysis**: FinBERT (ProsusAI/finbert)
 - **Embeddings**: sentence-transformers/all-MiniLM-L6-v2
 - **Vector Store**: ChromaDB
@@ -34,8 +34,8 @@ A Retrieval-Augmented Generation (RAG) system for answering questions about fina
 
 1. Your question is embedded using sentence-transformers
 2. ChromaDB finds the most relevant article chunks
-3. Zephyr-7B synthesizes an answer from the retrieved context
-4. Sources are displayed with relevance scores
+3. Mistral-7B synthesizes an answer from the retrieved context
+4. Sources are displayed with relevance scores and sentiment analysis
 
 ## Example Questions
 

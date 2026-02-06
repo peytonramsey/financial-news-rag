@@ -1,27 +1,20 @@
-"""
-Sentiment scoring module for financial news articles.
-Uses FinBERT for finance-specific sentiment analysis.
-"""
+# Sentiment scoring for financial news using FinBERT
 
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 import torch
 import numpy as np
-from typing import Dict, List
+from config_loader import get_config
+
+config = get_config()
 
 
 class SentimentScorer:
-    """
-    Sentiment scorer using FinBERT model.
-    Provides positive/negative/neutral sentiment classification for financial text.
-    """
+    """Sentiment scorer using FinBERT model."""
 
-    def __init__(self, model_name: str = "ProsusAI/finbert"):
-        """
-        Initialize the sentiment scorer with FinBERT.
+    def __init__(self, model_name=None):
+        if model_name is None:
+            model_name = config.get('models', 'sentiment_model')
 
-        Args:
-            model_name: HuggingFace model identifier (default: ProsusAI/finbert)
-        """
         print(f"Loading sentiment model: {model_name}...")
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_name)
@@ -33,24 +26,11 @@ class SentimentScorer:
         self.id2label = {0: "positive", 1: "negative", 2: "neutral"}
         print(f"Sentiment model loaded on {self.device}")
 
-    def score_text(self, text: str, max_length: int = 512) -> Dict[str, float]:
-        """
-        Score sentiment of a single text.
+    def score_text(self, text, max_length=None):
+        """Score sentiment of a single text."""
+        if max_length is None:
+            max_length = config.get('models', 'max_length')
 
-        Args:
-            text: Text to analyze
-            max_length: Maximum token length (FinBERT max is 512)
-
-        Returns:
-            Dictionary with sentiment scores:
-            {
-                'label': 'positive'|'negative'|'neutral',
-                'score': 0.85,  # confidence of predicted label
-                'positive': 0.85,
-                'negative': 0.10,
-                'neutral': 0.05
-            }
-        """
         # Tokenize
         inputs = self.tokenizer(
             text,
@@ -81,32 +61,16 @@ class SentimentScorer:
             'neutral': float(scores[2])
         }
 
-    def score_article(self, article_text: str) -> Dict[str, float]:
-        """
-        Score sentiment of a full article.
-        Truncates to first 512 tokens if needed.
-
-        Args:
-            article_text: Full article text
-
-        Returns:
-            Sentiment scores dictionary
-        """
-        # For very long articles, we could chunk and average
-        # For now, we'll use the first 512 tokens (most important part)
+    def score_article(self, article_text):
+        """Score sentiment of a full article."""
         return self.score_text(article_text)
 
-    def score_batch(self, texts: List[str], batch_size: int = 8) -> List[Dict[str, float]]:
-        """
-        Score multiple texts in batches for efficiency.
+    def score_batch(self, texts, batch_size=None):
+        """Score multiple texts in batches for efficiency."""
+        if batch_size is None:
+            batch_size = config.get('batch', 'sentiment_batch_size')
 
-        Args:
-            texts: List of texts to analyze
-            batch_size: Number of texts to process at once
-
-        Returns:
-            List of sentiment score dictionaries
-        """
+        max_length = config.get('models', 'max_length')
         results = []
 
         for i in range(0, len(texts), batch_size):
@@ -117,7 +81,7 @@ class SentimentScorer:
                 batch,
                 padding=True,
                 truncation=True,
-                max_length=512,
+                max_length=max_length,
                 return_tensors="pt"
             ).to(self.device)
 

@@ -1,8 +1,4 @@
-"""
-Gradio interface for Financial News RAG System.
-Uses Ollama (local) or HuggingFace Inference API (deployed) for LLM.
-Includes MLflow tracking for experiment logging.
-"""
+# Gradio interface for Financial News RAG System
 
 import gradio as gr
 from gradio.themes.utils import colors, fonts, sizes
@@ -13,13 +9,17 @@ import json
 import os
 import plotly.graph_objects as go
 import numpy as np
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime
+from config_loader import get_config
+
+# Load configuration
+config = get_config()
 
 # LLM Backend Configuration
 # Set USE_HF_INFERENCE=true for HuggingFace Spaces deployment
 USE_HF_INFERENCE = os.getenv("USE_HF_INFERENCE", "true").lower() == "true"
-HF_MODEL = "HuggingFaceH4/zephyr-7b-beta"
+HF_MODEL = config.get('models', 'huggingface_model')
 
 # MLflow is optional (disabled in HF Spaces deployment)
 ENABLE_MLFLOW = os.getenv("ENABLE_MLFLOW", "true").lower() == "true" and not USE_HF_INFERENCE
@@ -53,25 +53,17 @@ fintech_theme = gr.themes.Soft(
 
 
 # Configuration
-VECTORSTORE_DIR = "data/vectorstore"
-OLLAMA_MODEL = "phi3:mini"
-MLFLOW_EXPERIMENT = "financial-news-rag"
+VECTORSTORE_DIR = config.get('paths', 'vectorstore_dir')
+OLLAMA_MODEL = config.get('models', 'ollama_model')
+MLFLOW_EXPERIMENT = config.get('mlflow', 'experiment_name')
 
 # Set up MLflow (if enabled)
 if ENABLE_MLFLOW:
     mlflow.set_experiment(MLFLOW_EXPERIMENT)
 
 
-def format_date(date_str: str) -> str:
-    """
-    Convert ISO date (YYYY-MM-DD) to US format (MM/DD/YYYY).
-
-    Args:
-        date_str: Date string in YYYY-MM-DD format or ISO format
-
-    Returns:
-        Date string in MM/DD/YYYY format, or original if parsing fails
-    """
+def format_date(date_str):
+    """Convert ISO date to MM/DD/YYYY format."""
     try:
         # Handle both YYYY-MM-DD and full ISO timestamps
         if 'T' in date_str:
@@ -83,52 +75,41 @@ def format_date(date_str: str) -> str:
         return date_str
 
 
-def llm_generate(prompt: str, stream: bool = False):
-    """
-    Unified LLM interface - uses Ollama locally or HF Inference API when deployed.
-    Uses chat_completion API for better compatibility and reliability.
-    """
+def _hf_stream_generator(messages, max_tokens):
+    """Generate streaming response from HuggingFace."""
+    for chunk in hf_client.chat_completion(messages=messages, max_tokens=max_tokens, stream=True):
+        if chunk.choices and chunk.choices[0].delta.content:
+            yield {"content": chunk.choices[0].delta.content}
+
+
+def _ollama_stream_generator(messages, model):
+    """Generate streaming response from Ollama."""
+    for chunk in ollama.chat(model=model, messages=messages, stream=True):
+        yield {"content": chunk["message"]["content"]}
+
+
+def llm_generate(prompt, stream=False):
+    """Unified LLM interface for Ollama or HuggingFace."""
     messages = [{"role": "user", "content": prompt}]
 
     if USE_HF_INFERENCE:
-        # HuggingFace Inference API (chat_completion)
+        max_tokens = config.get('models', 'max_tokens')
         if stream:
-            def hf_stream():
-                for chunk in hf_client.chat_completion(
-                    messages=messages,
-                    max_tokens=500,
-                    stream=True
-                ):
-                    if chunk.choices and chunk.choices[0].delta.content:
-                        yield {"content": chunk.choices[0].delta.content}
-            return hf_stream()
-        else:
-            response = hf_client.chat_completion(messages=messages, max_tokens=500)
-            return response.choices[0].message.content
+            return _hf_stream_generator(messages, max_tokens)
+        response = hf_client.chat_completion(messages=messages, max_tokens=max_tokens)
+        return response.choices[0].message.content
     else:
-        # Ollama local
         if stream:
-            def ollama_stream():
-                for chunk in ollama.chat(
-                    model=OLLAMA_MODEL,
-                    messages=messages,
-                    stream=True
-                ):
-                    yield {"content": chunk["message"]["content"]}
-            return ollama_stream()
-        else:
-            response = ollama.chat(
-                model=OLLAMA_MODEL,
-                messages=messages
-            )
-            return response["message"]["content"]
+            return _ollama_stream_generator(messages, OLLAMA_MODEL)
+        response = ollama.chat(model=OLLAMA_MODEL, messages=messages)
+        return response["message"]["content"]
 
 
 def load_vectorstore():
     """Load the ChromaDB vector store."""
     embeddings = HuggingFaceEmbeddings(
-        model_name="all-MiniLM-L6-v2",
-        model_kwargs={"device": "cpu"}
+        model_name=config.get('models', 'embedding_model'),
+        model_kwargs={"device": config.get('models', 'embedding_device')}
     )
     vectorstore = Chroma(
         persist_directory=VECTORSTORE_DIR,
@@ -140,7 +121,8 @@ def load_vectorstore():
 def get_index_stats():
     """Get statistics about the index."""
     try:
-        with open("data/articles.json", "r", encoding="utf-8") as f:
+        articles_file = config.get('paths', 'articles_file')
+        with open(articles_file, "r", encoding="utf-8") as f:
             articles = json.load(f)
 
         num_articles = len(articles)
@@ -169,7 +151,7 @@ def get_index_stats():
         }
 
 
-def count_unique_sources(docs) -> tuple[int, list]:
+def count_unique_sources(docs):
     """Count unique sources and return source names."""
     seen_urls = set()
     source_names = []
@@ -181,36 +163,14 @@ def count_unique_sources(docs) -> tuple[int, list]:
     return len(seen_urls), source_names
 
 
-# ============================================================================
-# SENTIMENT ANALYSIS FUNCTIONS
-# ============================================================================
+# Sentiment analysis functions
 
 def aggregate_sentiment_by_sector(docs_with_scores):
-    """
-    Aggregate sentiment scores by sector from retrieved documents.
-
-    Returns:
-        Dictionary with sector sentiment data:
-        {
-            'Technology': {'positive': 0.75, 'negative': 0.15, 'neutral': 0.10, 'count': 3},
-            'Financial': {'positive': 0.30, 'negative': 0.60, 'neutral': 0.10, 'count': 2},
-            ...
-        }
-    """
-    sector_sentiments = {}
+    """Aggregate sentiment scores by sector."""
+    sector_sentiments = defaultdict(lambda: {'positive': [], 'negative': [], 'neutral': [], 'count': 0})
 
     for doc, score in docs_with_scores:
         sector = doc.metadata.get('sector', 'General Market')
-
-        if sector not in sector_sentiments:
-            sector_sentiments[sector] = {
-                'positive': [],
-                'negative': [],
-                'neutral': [],
-                'count': 0
-            }
-
-        # Collect sentiment scores
         sector_sentiments[sector]['positive'].append(doc.metadata.get('sentiment_positive', 0.0))
         sector_sentiments[sector]['negative'].append(doc.metadata.get('sentiment_negative', 0.0))
         sector_sentiments[sector]['neutral'].append(doc.metadata.get('sentiment_neutral', 0.0))
@@ -226,15 +186,7 @@ def aggregate_sentiment_by_sector(docs_with_scores):
 
 
 def create_sector_sentiment_chart(sector_sentiments):
-    """
-    Create grouped bar chart showing positive vs negative sentiment by sector.
-
-    Args:
-        sector_sentiments: Dictionary from aggregate_sentiment_by_sector()
-
-    Returns:
-        Plotly figure object
-    """
+    """Create 100% stacked bar chart for sector sentiment."""
     if not sector_sentiments:
         # Return empty figure if no data
         fig = go.Figure()
@@ -247,29 +199,44 @@ def create_sector_sentiment_chart(sector_sentiments):
     sectors = list(sector_sentiments.keys())
     positive_scores = [sector_sentiments[s]['positive'] for s in sectors]
     negative_scores = [sector_sentiments[s]['negative'] for s in sectors]
+    neutral_scores = [sector_sentiments[s]['neutral'] for s in sectors]
     counts = [sector_sentiments[s]['count'] for s in sectors]
 
     fig = go.Figure()
 
-    # Positive bars
+    # Positive bars (bottom of stack)
     fig.add_trace(go.Bar(
         name='Positive',
         x=sectors,
         y=positive_scores,
         marker_color='#22c55e',
-        text=[f"{p:.1%}" for p in positive_scores],
-        textposition='outside',
+        text=[f"{p:.1%}" if p > 0.05 else '' for p in positive_scores],
+        textposition='inside',
+        textfont=dict(color='white', size=11),
         hovertemplate='<b>%{x}</b><br>Positive: %{y:.1%}<extra></extra>'
     ))
 
-    # Negative bars
+    # Neutral bars (middle of stack)
+    fig.add_trace(go.Bar(
+        name='Neutral',
+        x=sectors,
+        y=neutral_scores,
+        marker_color='#9ca3af',
+        text=[f"{n:.1%}" if n > 0.05 else '' for n in neutral_scores],
+        textposition='inside',
+        textfont=dict(color='white', size=11),
+        hovertemplate='<b>%{x}</b><br>Neutral: %{y:.1%}<extra></extra>'
+    ))
+
+    # Negative bars (top of stack)
     fig.add_trace(go.Bar(
         name='Negative',
         x=sectors,
         y=negative_scores,
         marker_color='#ef4444',
-        text=[f"{n:.1%}" for n in negative_scores],
-        textposition='outside',
+        text=[f"{n:.1%}" if n > 0.05 else '' for n in negative_scores],
+        textposition='inside',
+        textfont=dict(color='white', size=11),
         hovertemplate='<b>%{x}</b><br>Negative: %{y:.1%}<extra></extra>'
     ))
 
@@ -281,8 +248,8 @@ def create_sector_sentiment_chart(sector_sentiments):
             'font': {'size': 16, 'weight': 'bold'}
         },
         xaxis_title='Sector',
-        yaxis_title='Sentiment Score',
-        barmode='group',
+        yaxis_title='Sentiment Distribution',
+        barmode='stack',
         height=450,
         showlegend=True,
         hovermode='x unified',
@@ -321,16 +288,8 @@ def create_sector_sentiment_chart(sector_sentiments):
     return fig
 
 
-def format_sources_with_sentiment(docs_with_scores) -> str:
-    """
-    Format source documents with sentiment indicators for HTML display.
-
-    Args:
-        docs_with_scores: List of (document, score) tuples
-
-    Returns:
-        HTML string with formatted sources
-    """
+def format_sources_with_sentiment(docs_with_scores):
+    """Format source documents with sentiment for HTML display."""
     sources = []
     seen = set()
 
@@ -343,7 +302,8 @@ def format_sources_with_sentiment(docs_with_scores) -> str:
         seen.add(url)
 
         # Convert distance to similarity percentage
-        similarity = max(0, (1 - score / 2)) * 100
+        divisor = config.get('rag', 'similarity_distance_divisor')
+        similarity = max(0, (1 - score / divisor)) * 100
 
         # Get sentiment data
         sentiment_label = meta.get('sentiment_label', 'neutral')
@@ -389,13 +349,8 @@ def format_sources_with_sentiment(docs_with_scores) -> str:
     return "".join(sources) if sources else "<p>No sources found.</p>"
 
 
-def get_overall_sentiment_summary(docs_with_scores) -> dict:
-    """
-    Calculate overall sentiment statistics from retrieved documents.
-
-    Returns:
-        Dictionary with sentiment counts and percentages
-    """
+def get_overall_sentiment_summary(docs_with_scores):
+    """Calculate overall sentiment statistics."""
     sentiments = [doc.metadata.get('sentiment_label', 'neutral') for doc, score in docs_with_scores]
     sentiment_counts = Counter(sentiments)
     total = len(sentiments)
@@ -411,11 +366,8 @@ def get_overall_sentiment_summary(docs_with_scores) -> dict:
     }
 
 
-def expand_query(original_query: str) -> dict:
-    """
-    Automatically expand query with related financial terms.
-    Uses LLM to suggest related search terms for better retrieval.
-    """
+def expand_query(original_query):
+    """Expand query with related financial terms using LLM."""
     expansion_prompt = f"""Given this financial news query, suggest 3-5 related search terms
 that would help retrieve more comprehensive results. Return ONLY the terms, comma-separated.
 
@@ -443,57 +395,49 @@ Related terms:"""
         }
 
 
-def answer_question(question: str, num_sources_slider: int, enable_expansion: bool):
-    """Process a question and return answer with detailed metrics and sentiment analysis."""
+def _prepare_search_query(question, enable_expansion):
+    """Prepare search query with optional expansion."""
+    if enable_expansion:
+        expansion = expand_query(question)
+        return expansion['full_query'], expansion['expanded_terms']
+    return question, "(disabled)"
 
-    if not question.strip():
-        yield "", "", "", "", "", "", "", None
-        return
 
-    try:
-        start_time = time.time()
+def _retrieve_documents(search_query, num_sources):
+    """Retrieve documents and measure time."""
+    start = time.time()
+    docs_with_scores = vectorstore.similarity_search_with_score(search_query, k=num_sources)
+    retrieval_time = (time.time() - start) * 1000
+    return docs_with_scores, retrieval_time
 
-        # Optionally expand query with related terms
-        if enable_expansion:
-            yield "Expanding query...", "", "", "", "", "", "", None
-            expansion = expand_query(question)
-            expanded_terms = expansion['expanded_terms']
-            search_query = expansion['full_query']
-        else:
-            expanded_terms = "(disabled)"
-            search_query = question
 
-        # Retrieval with scores
-        retrieval_start = time.time()
-        docs_with_scores = vectorstore.similarity_search_with_score(search_query, k=num_sources_slider)
-        retrieval_time = (time.time() - retrieval_start) * 1000
+def _get_date_range(docs_with_scores):
+    """Extract and format date range from documents."""
+    doc_dates = [doc.metadata.get("published_date", "")[:10] for doc, score in docs_with_scores]
+    doc_dates = sorted([d for d in doc_dates if d])
+    if len(doc_dates) >= 2:
+        return f"{format_date(doc_dates[0])} to {format_date(doc_dates[-1])}"
+    return format_date(doc_dates[0]) if doc_dates else "N/A"
 
-        # Aggregate sentiment by sector and create chart
-        sector_sentiments = aggregate_sentiment_by_sector(docs_with_scores)
-        sentiment_chart = create_sector_sentiment_chart(sector_sentiments)
-        sentiment_summary = get_overall_sentiment_summary(docs_with_scores)
 
-        # Build context with sentiment awareness
-        context = "\n\n---\n\n".join([doc.page_content for doc, score in docs_with_scores])
-        num_sources, source_names = count_unique_sources(docs_with_scores)
+def _build_sentiment_context(sentiment_summary, sector_sentiments):
+    """Build sentiment context string for prompt."""
+    lines = ["\n\nSENTIMENT OVERVIEW:"]
+    lines.append(f"- {sentiment_summary['positive_count']} positive articles ({sentiment_summary['positive_pct']:.0f}%)")
+    lines.append(f"- {sentiment_summary['negative_count']} negative articles ({sentiment_summary['negative_pct']:.0f}%)")
+    lines.append(f"- {sentiment_summary['neutral_count']} neutral articles ({sentiment_summary['neutral_pct']:.0f}%)")
 
-        # Get date range from retrieved docs
-        doc_dates = [doc.metadata.get("published_date", "")[:10] for doc, score in docs_with_scores]
-        doc_dates = sorted([d for d in doc_dates if d])
-        doc_date_range = f"{format_date(doc_dates[0])} to {format_date(doc_dates[-1])}" if len(doc_dates) >= 2 else (format_date(doc_dates[0]) if doc_dates else "N/A")
+    if sector_sentiments:
+        lines.append("\nBy Sector:")
+        for sector, data in sector_sentiments.items():
+            lines.append(f"- {sector}: {data['positive']:.0%} positive, {data['negative']:.0%} negative ({data['count']} articles)")
 
-        # Create sentiment-aware prompt
-        sentiment_context = f"\n\nSENTIMENT OVERVIEW:\n"
-        sentiment_context += f"- {sentiment_summary['positive_count']} positive articles ({sentiment_summary['positive_pct']:.0f}%)\n"
-        sentiment_context += f"- {sentiment_summary['negative_count']} negative articles ({sentiment_summary['negative_pct']:.0f}%)\n"
-        sentiment_context += f"- {sentiment_summary['neutral_count']} neutral articles ({sentiment_summary['neutral_pct']:.0f}%)\n"
+    return "\n".join(lines)
 
-        if sector_sentiments:
-            sentiment_context += f"\nBy Sector:\n"
-            for sector, data in sector_sentiments.items():
-                sentiment_context += f"- {sector}: {data['positive']:.0%} positive, {data['negative']:.0%} negative ({data['count']} articles)\n"
 
-        prompt = f"""You are a helpful financial news analyst. Use the following news article excerpts to answer the question.
+def _build_prompt(question, context, sentiment_context):
+    """Build the LLM prompt."""
+    return f"""You are a helpful financial news analyst. Use the following news article excerpts to answer the question.
 Consider the sentiment distribution when providing your analysis.
 If you cannot answer based on the provided context, say so clearly.
 {sentiment_context}
@@ -504,42 +448,78 @@ Question: {question}
 
 Provide a clear answer based on the news articles, acknowledging sentiment trends where relevant."""
 
-        # Stream status
-        yield "Analyzing...", "", "", "", "", "", expanded_terms, sentiment_chart
 
-        # LLM generation with unified interface
+def _log_to_mlflow(question, expanded_terms, enable_expansion, num_sources_slider, retrieval_time, llm_time, total_time, num_sources):
+    """Log metrics to MLflow if enabled."""
+    if not ENABLE_MLFLOW:
+        return
+
+    model_name = HF_MODEL if USE_HF_INFERENCE else OLLAMA_MODEL
+    with mlflow.start_run():
+        mlflow.log_param("question", question[:500])
+        mlflow.log_param("expanded_terms", expanded_terms[:500] if expanded_terms else "")
+        mlflow.log_param("model", model_name)
+        mlflow.log_param("llm_backend", LLM_BACKEND)
+        mlflow.log_param("query_expansion_enabled", enable_expansion)
+        mlflow.log_param("num_results_requested", num_sources_slider)
+        mlflow.log_metric("retrieval_time_ms", retrieval_time)
+        mlflow.log_metric("llm_time_ms", llm_time)
+        mlflow.log_metric("total_time_ms", total_time)
+        mlflow.log_metric("num_sources", num_sources)
+
+
+def answer_question(question, num_sources_slider, enable_expansion):
+    """Process a question and return answer with detailed metrics and sentiment analysis."""
+    if not question.strip():
+        yield "", "", "", "", "", "", "", None
+        return
+
+    try:
+        start_time = time.time()
+
+        # Query expansion
+        if enable_expansion:
+            yield "Expanding query...", "", "", "", "", "", "", None
+        search_query, expanded_terms = _prepare_search_query(question, enable_expansion)
+
+        # Retrieval
+        docs_with_scores, retrieval_time = _retrieve_documents(search_query, num_sources_slider)
+
+        # Sentiment analysis
+        sector_sentiments = aggregate_sentiment_by_sector(docs_with_scores)
+        sentiment_chart = create_sector_sentiment_chart(sector_sentiments)
+        sentiment_summary = get_overall_sentiment_summary(docs_with_scores)
+
+        # Build context
+        context = "\n\n---\n\n".join([doc.page_content for doc, score in docs_with_scores])
+        num_sources, source_names = count_unique_sources(docs_with_scores)
+        doc_date_range = _get_date_range(docs_with_scores)
+
+        # Build prompt
+        sentiment_context = _build_sentiment_context(sentiment_summary, sector_sentiments)
+        prompt = _build_prompt(question, context, sentiment_context)
+
+        # LLM generation
+        yield "Analyzing...", "", "", "", "", "", expanded_terms, sentiment_chart
         llm_start = time.time()
         answer = ""
-        stream = llm_generate(prompt, stream=True)
-
-        for chunk in stream:
+        for chunk in llm_generate(prompt, stream=True):
             answer += chunk["content"]
             yield answer, "", "", "", "", "", expanded_terms, sentiment_chart
 
+        # Metrics
         llm_time = (time.time() - llm_start) * 1000
         total_time = (time.time() - start_time) * 1000
         unique_outlets = len(set(source_names))
 
-        # Log to MLflow (if enabled)
-        model_name = HF_MODEL if USE_HF_INFERENCE else OLLAMA_MODEL
-        if ENABLE_MLFLOW:
-            with mlflow.start_run():
-                mlflow.log_param("question", question[:500])
-                mlflow.log_param("expanded_terms", expanded_terms[:500] if expanded_terms else "")
-                mlflow.log_param("model", model_name)
-                mlflow.log_param("llm_backend", LLM_BACKEND)
-                mlflow.log_param("query_expansion_enabled", enable_expansion)
-                mlflow.log_param("num_results_requested", num_sources_slider)
-                mlflow.log_metric("retrieval_time_ms", retrieval_time)
-                mlflow.log_metric("llm_time_ms", llm_time)
-                mlflow.log_metric("total_time_ms", total_time)
-                mlflow.log_metric("num_sources", num_sources)
+        # Logging
+        _log_to_mlflow(question, expanded_terms, enable_expansion, num_sources_slider,
+                       retrieval_time, llm_time, total_time, num_sources)
 
-        # Format outputs
+        # Format and yield final outputs
         latency_str = f"{total_time/1000:.1f}s"
         sources_str = f"{num_sources} articles from {unique_outlets} outlets"
         sources_detail = format_sources_with_sentiment(docs_with_scores)
-
         yield answer, latency_str, sources_str, doc_date_range, sources_detail, context, expanded_terms, sentiment_chart
 
     except Exception as e:

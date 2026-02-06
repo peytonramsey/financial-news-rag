@@ -1,0 +1,140 @@
+# RAG System Configuration
+
+# ============================================================================
+# Model Configuration
+# ============================================================================
+models:
+  # LLM Models
+  huggingface_model: "HuggingFaceH4/zephyr-7b-beta"
+  ollama_model: "phi3:mini"
+
+  # Embedding Model
+  embedding_model: "all-MiniLM-L6-v2"
+  embedding_device: "cpu"  # Options: "cpu", "cuda", "mps" (for Mac)
+
+  # Sentiment Analysis Model
+  sentiment_model: "ProsusAI/finbert"
+
+  # LLM Generation Settings
+  max_tokens: 500
+  max_length: 512
+
+# ============================================================================
+# File Paths
+# ============================================================================
+paths:
+  articles_file: "data/articles.json"
+  vectorstore_dir: "data/vectorstore"
+
+# ============================================================================
+# API Configuration
+# ============================================================================
+api:
+  finnhub_base_url: "https://finnhub.io/api/v1"
+
+# ============================================================================
+# Chunking Configuration
+# ============================================================================
+chunking:
+  chunk_size: 1000
+  chunk_overlap: 100
+
+# ============================================================================
+# Article Filtering Thresholds
+# ============================================================================
+filtering:
+  # Content length requirements
+  min_content_length: 100
+  min_title_length: 15
+  min_summary_length: 50
+
+  # Time filters
+  max_article_age_days: 90
+
+  # Quality scoring weights
+  recency_weight: 2  # Multiplier for days_old in scoring
+  max_recency_score: 100
+  max_content_length_score: 50
+  content_length_divisor: 20
+  premium_source_bonus: 30
+  tier1_source_bonus: 15
+  priority_topic_bonus: 20
+  blocklist_penalty: 50
+
+  # Deduplication
+  title_similarity_threshold: 0.75  # 75% similar = duplicate
+
+  # Sector classification
+  title_keyword_weight: 3  # Multiply title keyword matches by this
+
+# ============================================================================
+# News Fetching Configuration
+# ============================================================================
+news_fetching:
+  target_article_count: 50
+  general_news_days_back: 7
+  company_news_days_back: 14
+
+# ============================================================================
+# Sector Quotas (Target distribution)
+# ============================================================================
+sector_quotas:
+  Technology: 25
+  Financial: 25
+  Healthcare: 12
+  Energy: 8
+  Consumer: 10
+  General Market: 20
+
+# ============================================================================
+# RAG Query Configuration
+# ============================================================================
+rag:
+  default_num_sources: 5
+  min_sources: 3
+  max_sources: 10
+  enable_query_expansion: true
+
+  # Similarity scoring
+  similarity_distance_divisor: 2  # Used in: (1 - score / divisor) * 100
+
+# ============================================================================
+# MLflow Configuration
+# ============================================================================
+mlflow:
+  experiment_name: "financial-news-rag"
+
+# ============================================================================
+# Batch Processing
+# ============================================================================
+batch:
+  sentiment_batch_size: 8
+
+# ============================================================================
+# Premium Sources (for quality scoring)
+# ============================================================================
+premium_sources:
+  - "Bloomberg"
+  - "Reuters"
+  - "Financial Times"
+  - "WSJ"
+  - "The Wall Street Journal"
+
+# ============================================================================
+# High Priority Topics (for quality scoring)
+# ============================================================================
+high_priority_topics:
+  - "federal reserve"
+  - "fed"
+  - "earnings"
+  - "inflation"
+
+# ============================================================================
+# Spam Keywords (for filtering)
+# ============================================================================
+spam_keywords:
+  - "sponsored"
+  - "advertisement"
+  - "promoted"
+  - "partner content"
+  - "press release"

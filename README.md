@@ -15,17 +15,20 @@ A Retrieval-Augmented Generation (RAG) system for answering questions about fina
 ## Features
 
 - **Semantic Search**: Finds relevant news articles using vector similarity search
+- **Sentiment Analysis**: FinBERT-powered sentiment analysis (positive/negative/neutral) by sector
 - **Query Expansion**: Optionally expands queries with related financial terms for better retrieval
-- **Source Citations**: Shows which articles were used to generate each answer
+- **Source Citations**: Shows which articles were used to generate each answer with sentiment labels
+- **Sector Classification**: Automatic categorization into Technology, Financial, Healthcare, Energy, Consumer, and General Market
 - **Configurable Retrieval**: Adjust the number of sources retrieved per query
 
 ## Tech Stack
 
 - **LLM**: Zephyr-7B via HuggingFace Inference API
+- **Sentiment Analysis**: FinBERT (ProsusAI/finbert)
 - **Embeddings**: sentence-transformers/all-MiniLM-L6-v2
 - **Vector Store**: ChromaDB
 - **UI**: Gradio
-- **Data Source**: 1,500+ financial news articles from Finnhub API & NewsAPI
+- **Data Source**: Curated financial news from Finnhub API (50+ articles with smart filtering)
 
 ## How It Works
 

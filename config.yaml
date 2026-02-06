@@ -3,7 +3,7 @@
 # Model Configuration
 models:
   # LLM Models
-  huggingface_model: "HuggingFaceH4/zephyr-7b-beta"
+  huggingface_model: "mistralai/Mistral-7B-Instruct-v0.3"
   ollama_model: "phi3:mini"
 
   # Embedding Model

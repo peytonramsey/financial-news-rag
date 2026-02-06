@@ -16,14 +16,13 @@ A Retrieval-Augmented Generation (RAG) system for answering questions about fina
 
 - **Semantic Search**: Finds relevant news articles using vector similarity search
 - **Sentiment Analysis**: FinBERT-powered sentiment analysis (positive/negative/neutral) by sector
-- **Query Expansion**: Optionally expands queries with related financial terms for better retrieval
 - **Source Citations**: Shows which articles were used to generate each answer with sentiment labels
 - **Sector Classification**: Automatic categorization into Technology, Financial, Healthcare, Energy, Consumer, and General Market
 - **Configurable Retrieval**: Adjust the number of sources retrieved per query
 
 ## Tech Stack
 
-- **LLM**: Mistral-7B-Instruct via HuggingFace Inference API
+- **LLM**: Microsoft Phi-3-mini via HuggingFace Inference API
 - **Sentiment Analysis**: FinBERT (ProsusAI/finbert)
 - **Embeddings**: sentence-transformers/all-MiniLM-L6-v2
 - **Vector Store**: ChromaDB
@@ -34,7 +33,7 @@ A Retrieval-Augmented Generation (RAG) system for answering questions about fina
 
 1. Your question is embedded using sentence-transformers
 2. ChromaDB finds the most relevant article chunks
-3. Mistral-7B synthesizes an answer from the retrieved context
+3. Microsoft Phi-3 synthesizes an answer from the retrieved context
 4. Sources are displayed with relevance scores and sentiment analysis
 
 ## Example Questions
@@ -65,5 +64,5 @@ python app.py
 ## Architecture
 
 ```
-Query → [Query Expansion (optional)] → Embedding → ChromaDB Search → Context Assembly → LLM → Answer
+Query → Embedding → ChromaDB Search → Context Assembly → LLM → Answer
 ```

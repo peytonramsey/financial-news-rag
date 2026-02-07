@@ -59,7 +59,7 @@ filtering:
 
 # News Fetching Configuration
 news_fetching:
-  target_article_count: 50
+  target_article_count: 250
   general_news_days_back: 7
   company_news_days_back: 14
 

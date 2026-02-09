@@ -11,7 +11,7 @@
     "sentiment_positive": 0.18694142997264862,
     "sentiment_negative": 0.7754232883453369,
     "sentiment_neutral": 0.03763532638549805,
-    "sector": "Financial"
+    "sector": "General Market"
   },
   {
     "title": "Last week’s AI selloff isn’t a major warning sign for markets, Barclays says",
@@ -25,7 +25,7 @@
     "sentiment_positive": 0.20228835940361023,
     "sentiment_negative": 0.32524144649505615,
     "sentiment_neutral": 0.4724702537059784,
-    "sector": "Technology"
+    "sector": "General Market"
   },
   {
     "title": "Why Kyndryl’s stock is sinking after earnings",
@@ -53,7 +53,21 @@
     "sentiment_positive": 0.22155717015266418,
     "sentiment_negative": 0.38863345980644226,
     "sentiment_neutral": 0.38980937004089355,
-    "sector": "Financial"
+    "sector": "Technology"
+  },
+  {
+    "title": "Micron’s stock falls on fears about Nvidia’s new chips, but investors may be overreacting",
+    "source": "MarketWatch",
+    "published_date": "2026-02-09T12:23:00",
+    "url": "https://www.marketwatch.com/story/microns-stock-falls-on-fears-about-nvidias-new-chips-but-investors-may-be-overreacting-45b8f066",
+    "content": "Some investors have been worried about Micron’s role serving Nvidia’s forthcoming chip lineup, but one analyst says he still likes the company’s positioning.",
+    "data_source": "finnhub",
+    "sentiment_label": "negative",
+    "sentiment_score": 0.9611601829528809,
+    "sentiment_positive": 0.016400279477238655,
+    "sentiment_negative": 0.9611601829528809,
+    "sentiment_neutral": 0.02243952825665474,
+    "sector": "Technology"
   },
   {
     "title": "The labor market was bad last year. Will investors get stung by a poor January jobs report, too?",
@@ -98,6 +112,20 @@
     "sector": "Technology"
   },
   {
+    "title": "The stock market looks expensive — but this chart shows why AI bubble fears in tech may be overblown",
+    "source": "MarketWatch",
+    "published_date": "2026-02-09T13:30:00",
+    "url": "https://www.marketwatch.com/story/the-stock-market-looks-expensive-but-this-chart-shows-why-ai-bubble-fears-in-tech-may-be-overblown-13f556d1",
+    "content": "The S&P 500’s tech sector has seen the smallest increase of any group in its price-to-earnings ratio relative to its 10-year average, DataTrek found.",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.6815040707588196,
+    "sentiment_positive": 0.6815040707588196,
+    "sentiment_negative": 0.2849743962287903,
+    "sentiment_neutral": 0.033521540462970734,
+    "sector": "Technology"
+  },
+  {
     "title": "Bad Bunny fails to produce stock market sizzle for two big European brands",
     "source": "MarketWatch",
     "published_date": "2026-02-09T06:02:00",
@@ -109,7 +137,7 @@
     "sentiment_positive": 0.08515679091215134,
     "sentiment_negative": 0.7968590259552002,
     "sentiment_neutral": 0.11798425018787384,
-    "sector": "Technology"
+    "sector": "General Market"
   },
   {
     "title": "Here are 10 things to watch in the stock market Monday",
@@ -123,7 +151,21 @@
     "sentiment_positive": 0.43597206473350525,
     "sentiment_negative": 0.26217514276504517,
     "sentiment_neutral": 0.301852822303772,
-    "sector": "Financial"
+    "sector": "General Market"
+  },
+  {
+    "title": "Workday’s stock falls as CEO change sounds like ‘really bad news’ to this analyst",
+    "source": "MarketWatch",
+    "published_date": "2026-02-09T12:29:00",
+    "url": "https://www.marketwatch.com/story/workdays-stock-falls-as-ceo-change-sounds-like-really-bad-news-to-this-analyst-279a6b77",
+    "content": "Investor sentiment toward software stocks is low, and now Workday is replacing a CEO who was known for having good sales relationships.",
+    "data_source": "finnhub",
+    "sentiment_label": "negative",
+    "sentiment_score": 0.9676103591918945,
+    "sentiment_positive": 0.007447550073266029,
+    "sentiment_negative": 0.9676103591918945,
+    "sentiment_neutral": 0.02494208887219429,
+    "sector": "Technology"
   },
   {
     "title": "Can Oracle’s stock finally stage a comeback? Why one analyst sees ‘pure upside’ from here.",
@@ -193,20 +235,6 @@
     "sentiment_positive": 0.9507706761360168,
     "sentiment_negative": 0.017070846632122993,
     "sentiment_neutral": 0.03215848281979561,
-    "sector": "Financial"
-  },
-  {
-    "title": "S&P 500 rises, led by tech; Dow climbs to fresh record: Live updates",
-    "source": "CNBC",
-    "published_date": "2026-02-08T13:01:50",
-    "url": "https://finnhub.io/api/news?id=a8441ed420c56f9e398adafe70e338e493f179503b21ee0506061081f8152277",
-    "content": "The moves come after the major averages bounced back Friday from sizable losses suffered earlier in the week.",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.7474715709686279,
-    "sentiment_positive": 0.7474715709686279,
-    "sentiment_negative": 0.1838109940290451,
-    "sentiment_neutral": 0.06871742755174637,
     "sector": "Technology"
   },
   {
@@ -221,7 +249,7 @@
     "sentiment_positive": 0.8893967866897583,
     "sentiment_negative": 0.07511313259601593,
     "sentiment_neutral": 0.03549008443951607,
-    "sector": "Financial"
+    "sector": "General Market"
   },
   {
     "title": "Here are the 5 big things we're watching in the stock market this week",
@@ -252,20 +280,6 @@
     "sector": "Technology"
   },
   {
-    "title": "Your bitcoin investment may have been based on an illusion",
-    "source": "MarketWatch",
-    "published_date": "2026-02-06T13:31:00",
-    "url": "https://www.marketwatch.com/story/your-bitcoin-investment-may-have-been-based-on-an-illusion-de2e3fad",
-    "content": "Also in Weekend Reads: Some looks ahead for gold and silver prices, how your Social Security data might have been breached, and stock picks for investors rotating from AI.",
-    "data_source": "finnhub",
-    "sentiment_label": "neutral",
-    "sentiment_score": 0.7067278027534485,
-    "sentiment_positive": 0.031054051592946053,
-    "sentiment_negative": 0.262218177318573,
-    "sentiment_neutral": 0.7067278027534485,
-    "sector": "Financial"
-  },
-  {
     "title": "I think investors are getting nervous about Robinhood's bitcoin correlation, says Jim Cramer",
     "source": "CNBC",
     "published_date": "2026-02-06T14:21:26",
@@ -294,6 +308,20 @@
     "sector": "Financial"
   },
   {
+    "title": "S&P 500 rises, led by tech; Dow climbs to fresh record: Live updates",
+    "source": "CNBC",
+    "published_date": "2026-02-08T13:01:50",
+    "url": "https://finnhub.io/api/news?id=a8441ed420c56f9e398adafe70e338e493f179503b21ee0506061081f8152277",
+    "content": "The moves come after the major averages bounced back Friday from sizable losses suffered earlier in the week.",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.7474715709686279,
+    "sentiment_positive": 0.7474715709686279,
+    "sentiment_negative": 0.1838109940290451,
+    "sentiment_neutral": 0.06871742755174637,
+    "sector": "Technology"
+  },
+  {
     "title": "China's Luckin Coffee opens first high-end store as it takes on Starbucks",
     "source": "CNBC",
     "published_date": "2026-02-07T20:26:08",
@@ -305,7 +333,7 @@
     "sentiment_positive": 0.8421601057052612,
     "sentiment_negative": 0.00802374817430973,
     "sentiment_neutral": 0.1498161107301712,
-    "sector": "Financial"
+    "sector": "Consumer"
   },
   {
     "title": "Gen Z is nostalgic for 2016 amid economic unease. Mall brands like Abercrombie & Fitch may see a revival",
@@ -319,7 +347,7 @@
     "sentiment_positive": 0.851055920124054,
     "sentiment_negative": 0.09025917947292328,
     "sentiment_neutral": 0.058684952557086945,
-    "sector": "Technology"
+    "sector": "Consumer"
   },
   {
     "title": "‘It’s existential’: How Big Tech found itself in a $650 billion spending spiral",
@@ -350,6 +378,20 @@
     "sector": "Financial"
   },
   {
+    "title": "Your bitcoin investment may have been based on an illusion",
+    "source": "MarketWatch",
+    "published_date": "2026-02-06T13:31:00",
+    "url": "https://www.marketwatch.com/story/your-bitcoin-investment-may-have-been-based-on-an-illusion-de2e3fad",
+    "content": "Also in Weekend Reads: Some looks ahead for gold and silver prices, how your Social Security data might have been breached, and stock picks for investors rotating from AI.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.7067278027534485,
+    "sentiment_positive": 0.031054051592946053,
+    "sentiment_negative": 0.262218177318573,
+    "sentiment_neutral": 0.7067278027534485,
+    "sector": "Technology"
+  },
+  {
     "title": "Two-decade high for Bank of America’s ‘bull and bear’ indicator points to stock-market peak, strategist says",
     "source": "MarketWatch",
     "published_date": "2026-02-06T07:27:00",
@@ -361,21 +403,7 @@
     "sentiment_positive": 0.3663973808288574,
     "sentiment_negative": 0.01351569127291441,
     "sentiment_neutral": 0.6200869083404541,
-    "sector": "Financial"
-  },
-  {
-    "title": "Why Uber’s cheap stock is worth a fresh look despite the company’s spending spree",
-    "source": "MarketWatch",
-    "published_date": "2026-02-05T15:30:00",
-    "url": "https://www.marketwatch.com/story/why-ubers-cheap-stock-is-worth-a-fresh-look-despite-the-companys-spending-spree-dd7dcddb",
-    "content": "Uber’s stock has fallen more than 20% off peak levels due to concerns about costly futuristic plans, but Deutsche Bank analysts say the investments are worthwhile.",
-    "data_source": "finnhub",
-    "sentiment_label": "negative",
-    "sentiment_score": 0.9678809642791748,
-    "sentiment_positive": 0.015513794496655464,
-    "sentiment_negative": 0.9678809642791748,
-    "sentiment_neutral": 0.016605189070105553,
-    "sector": "Financial"
+    "sector": "Technology"
   },
   {
     "title": "Trump administration equity stakes pose risks to U.S. companies and markets",
@@ -417,7 +445,7 @@
     "sentiment_positive": 0.16178975999355316,
     "sentiment_negative": 0.6370604634284973,
     "sentiment_neutral": 0.20114971697330475,
-    "sector": "Financial"
+    "sector": "Energy"
   },
   {
     "title": "CNBC Daily Open: Amazon one-ups its rivals on capex spending, but investors are already worried over AI valuations",
@@ -473,7 +501,7 @@
     "sentiment_positive": 0.2612053453922272,
     "sentiment_negative": 0.09382208436727524,
     "sentiment_neutral": 0.644972562789917,
-    "sector": "Financial"
+    "sector": "Technology"
   },
   {
     "title": "FDA \"Swift Action\" Warning Sends Hims & Hers into a Tailspin",
@@ -487,7 +515,7 @@
     "sentiment_positive": 0.016359347850084305,
     "sentiment_negative": 0.9528992176055908,
     "sentiment_neutral": 0.030741462484002113,
-    "sector": "Healthcare"
+    "sector": "Technology"
   },
   {
     "title": "Forget valuations, Tesla stock is still a generational opportunity: Nancy Tengler",
@@ -560,20 +588,6 @@
     "sector": "Financial"
   },
   {
-    "title": "Jennifer Garner's Once Upon a Farm opens at $21 per share in market debut, after pricing IPO at $18",
-    "source": "CNBC",
-    "published_date": "2026-02-06T12:55:06",
-    "url": "https://www.cnbc.com/2026/02/06/once-upon-a-farm-ipo-ofrm-starts-trading-on-the-new-york-stock-exchange.html",
-    "content": "The company's IPO comes as shoppers and policymakers alike have pushed back on ultra-processed foods.",
-    "data_source": "finnhub",
-    "sentiment_label": "negative",
-    "sentiment_score": 0.5845502614974976,
-    "sentiment_positive": 0.27836140990257263,
-    "sentiment_negative": 0.5845502614974976,
-    "sentiment_neutral": 0.137088343501091,
-    "sector": "Financial"
-  },
-  {
     "title": "Nvidia shares rise 8% as Jensen Huang says $660 billion capex buildout is sustainable",
     "source": "CNBC",
     "published_date": "2026-02-06T08:59:57",
@@ -586,20 +600,6 @@
     "sentiment_negative": 0.05135735124349594,
     "sentiment_neutral": 0.041442107409238815,
     "sector": "Technology"
-  },
-  {
-    "title": "Good news in a sea of pain sends 2 non-tech stocks higher in Thursday's down market",
-    "source": "CNBC",
-    "published_date": "2026-02-05T14:52:30",
-    "url": "https://www.cnbc.com/2026/02/05/good-news-sends-2-non-tech-stocks-higher-in-thursdays-down-market.html",
-    "content": "Every weekday, the Investing Club releases the Homestretch; an actionable afternoon update just in time for the last hour of trading.",
-    "data_source": "finnhub",
-    "sentiment_label": "neutral",
-    "sentiment_score": 0.711678147315979,
-    "sentiment_positive": 0.26019802689552307,
-    "sentiment_negative": 0.028123801574110985,
-    "sentiment_neutral": 0.711678147315979,
-    "sector": "Financial"
   },
   {
     "title": "Even after their runs, JNJ, MRK and AMGN aren't expensive: Jim Cramer",
@@ -616,116 +616,18 @@
     "sector": "Healthcare"
   },
   {
-    "title": "Amazon plunges 9%, continues Big Tech's $1 trillion wipeout as AI bubble fears ignite sell-off",
+    "title": "Jennifer Garner's Once Upon a Farm opens at $21 per share in market debut, after pricing IPO at $18",
     "source": "CNBC",
-    "published_date": "2026-02-06T02:16:15",
-    "url": "https://finnhub.io/api/news?id=8cae45737c4e13297c84d4df6273554bfabaf1e47d085aa339f825b50cd68417",
-    "content": "Microsoft, Nvidia, Oracle, Meta, Amazon and Alphabet all saw their shares fall in the week up to the market close on Thursday.",
+    "published_date": "2026-02-06T12:55:06",
+    "url": "https://www.cnbc.com/2026/02/06/once-upon-a-farm-ipo-ofrm-starts-trading-on-the-new-york-stock-exchange.html",
+    "content": "The company's IPO comes as shoppers and policymakers alike have pushed back on ultra-processed foods.",
     "data_source": "finnhub",
     "sentiment_label": "negative",
-    "sentiment_score": 0.9720669388771057,
-    "sentiment_positive": 0.007778845261782408,
-    "sentiment_negative": 0.9720669388771057,
-    "sentiment_neutral": 0.02015416882932186,
-    "sector": "Technology"
-  },
-  {
-    "title": "Software stocks fall for an eighth straight day, with a sweeping roster of decliners",
-    "source": "MarketWatch",
-    "published_date": "2026-02-05T19:03:00",
-    "url": "https://www.marketwatch.com/story/software-stocks-fall-for-an-eighth-straight-day-with-a-sweeping-roster-of-decliners-6d683497",
-    "content": "Financial-data stocks were big losers as investors worried about the threat AI poses to tools for modeling and analysis.",
-    "data_source": "finnhub",
-    "sentiment_label": "negative",
-    "sentiment_score": 0.9730614423751831,
-    "sentiment_positive": 0.008935493417084217,
-    "sentiment_negative": 0.9730614423751831,
-    "sentiment_neutral": 0.018003083765506744,
-    "sector": "Technology"
-  },
-  {
-    "title": "Tech AI spending may approach $700 billion this year, but the blow to cash raises red flags",
-    "source": "CNBC",
-    "published_date": "2026-02-06T11:44:32",
-    "url": "https://finnhub.io/api/news?id=591965925902e868f2e1c667a48b73dfc8d5d34fce531076c9dd82b51f6e9350",
-    "content": "Tech's megacaps announced major increases in capex spend for 2026, and now investors are preparing for cash to dwindle. ",
-    "data_source": "finnhub",
-    "sentiment_label": "negative",
-    "sentiment_score": 0.914391279220581,
-    "sentiment_positive": 0.0462278313934803,
-    "sentiment_negative": 0.914391279220581,
-    "sentiment_neutral": 0.03938092291355133,
-    "sector": "Technology"
-  },
-  {
-    "title": "CNBC Daily Open: Alphabet could more than double its capex in 2026, unsettling investors",
-    "source": "CNBC",
-    "published_date": "2026-02-04T21:30:01",
-    "url": "https://finnhub.io/api/news?id=cf48523a641d5a9debf022db979e653672b95b46182683920a801ce722c8d78d",
-    "content": "Alphabet expects capital expenditure for 2026 to come in between $175 billion and $185 billion — at the higher end, capex will more than double from last year.",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.8548867702484131,
-    "sentiment_positive": 0.8548867702484131,
-    "sentiment_negative": 0.11145970970392227,
-    "sentiment_neutral": 0.03365359827876091,
+    "sentiment_score": 0.5845502614974976,
+    "sentiment_positive": 0.27836140990257263,
+    "sentiment_negative": 0.5845502614974976,
+    "sentiment_neutral": 0.137088343501091,
     "sector": "Financial"
-  },
-  {
-    "title": "CNBC Daily Open: Alphabet capex plans spook investors, while AMD has a brutal day in markets",
-    "source": "CNBC",
-    "published_date": "2026-02-04T15:13:15",
-    "url": "https://finnhub.io/api/news?id=78f85bd9a1e04e5fbf7dee466421881ca87ed9e9853b81e7d603503835a06bb6",
-    "content": "Alphabet expects capital expenditure for 2026 to come in between $175 billion and $185 billion — at the higher end, capex will more than double from last year.",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.688245415687561,
-    "sentiment_positive": 0.688245415687561,
-    "sentiment_negative": 0.273741215467453,
-    "sentiment_neutral": 0.03801339492201805,
-    "sector": "Technology"
-  },
-  {
-    "title": "Middle East payments boom driven by shift to digital: Citi payments chief",
-    "source": "CNBC",
-    "published_date": "2026-02-05T19:47:29",
-    "url": "https://finnhub.io/api/news?id=f63c9dbc379eb5dcdc8165d472815fe5a16f2e269d5fd711f7f7a4bd104f5eae",
-    "content": "Debo Sen, Citi's Global Head of Payments, talks to CNBC's Dan Murphy about the Middle East's growing payments market.",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.8267197608947754,
-    "sentiment_positive": 0.8267197608947754,
-    "sentiment_negative": 0.014699747785925865,
-    "sentiment_neutral": 0.15858051180839539,
-    "sector": "Financial"
-  },
-  {
-    "title": "America’s oldest bank bets big on AI",
-    "source": "CNBC",
-    "published_date": "2026-02-09T00:55:01",
-    "url": "https://finnhub.io/api/news?id=1699c8f0af5cf39976f360b882142048ffe8edea0201d5892b198ac4d2b2e9ae",
-    "content": "America’s oldest bank is going all in on AI. BNY spends nearly $4 billion a year on technology, or about 19 percent of its revenue – a proportion far higher than any of its big-bank peers. But the big concern around the bank industry’s AI spending right now is what the return will be. CNBC’s Leslie Picker dives into BNY’s latest AI efforts and what it could mean for the future of the firm.",
-    "data_source": "finnhub",
-    "sentiment_label": "neutral",
-    "sentiment_score": 0.8992102146148682,
-    "sentiment_positive": 0.07780281454324722,
-    "sentiment_negative": 0.022986948490142822,
-    "sentiment_neutral": 0.8992102146148682,
-    "sector": "Technology"
-  },
-  {
-    "title": "Dow 50,000: A Milestone for the History Books Amidst an AI Spending War",
-    "source": "ChartMill",
-    "published_date": "2026-02-09T02:36:57",
-    "url": "https://finnhub.io/api/news?id=1ee4fbdbf0bf15f42ce97b81337385efd18c1feb5822673719ad1287f694d4cb",
-    "content": "Wall Street hit a historic milestone as the Dow crossed 50,000, fueled by bargain hunters and a surge in chipmakers. The celebration is tempered by Amazon's massive $200 billion AI investment plan, which has sparked a debate over the long-term profitability of the tech sector's \"arms race.\"",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.8570093512535095,
-    "sentiment_positive": 0.8570093512535095,
-    "sentiment_negative": 0.047842975705862045,
-    "sentiment_neutral": 0.09514772891998291,
-    "sector": "Technology"
   },
   {
     "title": "Bitcoin rises after brutal week of selling",
@@ -770,6 +672,20 @@
     "sector": "Financial"
   },
   {
+    "title": "Ciena returns to S&P 500 after getting booted 17 years ago",
+    "source": "CNBC",
+    "published_date": "2026-02-04T14:07:51",
+    "url": "https://finnhub.io/api/news?id=cd7050d1506b4b8634c0545eb2dce9ea96abe3b9e2c4720c6507fe5bf8c50dd1",
+    "content": "Ciena is predicting the fastest growth since 2011 in the current fiscal year, thanks to its position in artificial intelligence. ",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.9297055006027222,
+    "sentiment_positive": 0.9297055006027222,
+    "sentiment_negative": 0.010794805362820625,
+    "sentiment_neutral": 0.059499673545360565,
+    "sector": "General Market"
+  },
+  {
     "title": "Wednesday's big stock stories: What’s likely to move the market in the next trading session",
     "source": "CNBC",
     "published_date": "2026-02-03T15:11:35",
@@ -781,7 +697,7 @@
     "sentiment_positive": 0.008748328313231468,
     "sentiment_negative": 0.9681711792945862,
     "sentiment_neutral": 0.023080486804246902,
-    "sector": "Financial"
+    "sector": "General Market"
   },
   {
     "title": "Eli Lilly's GLP-1 growth is only getting started as Novo Nordisk braces for a decline in 2026",
@@ -810,20 +726,6 @@
     "sentiment_negative": 0.9720861911773682,
     "sentiment_neutral": 0.014550759457051754,
     "sector": "Energy"
-  },
-  {
-    "title": "Gold extends gains, breaking past $5,000; Asia stocks trade mostly higher, breaking ranks with Wall Street ",
-    "source": "CNBC",
-    "published_date": "2026-02-03T14:00:04",
-    "url": "https://finnhub.io/api/news?id=0281adcd472ffcd8da8b3307a0734da3a21bda84943a4f30318ad0fdebec92b6",
-    "content": "Asia-Pacific markets mostly rose, breaking ranks with Wall Street as a sell-off in U.S. technology stocks weighed on sentiment.",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.9253404140472412,
-    "sentiment_positive": 0.9253404140472412,
-    "sentiment_negative": 0.04881061986088753,
-    "sentiment_neutral": 0.02584892325103283,
-    "sector": "Financial"
   },
   {
     "title": "Pfizer, Merk report Q4 results: Citi's Geoff Meacham on key takeaways",
@@ -868,6 +770,48 @@
     "sector": "Consumer"
   },
   {
+    "title": "CNBC Daily Open: Asia markets and precious metals rebound amid Trump's trade deal with India",
+    "source": "CNBC",
+    "published_date": "2026-02-02T21:30:01",
+    "url": "https://finnhub.io/api/news?id=e3cd41039c01027f7f53744bcad47bfc96a36609f8bdbfbc3b62cf11f30eaa57",
+    "content": "As part of the deal, New Delhi will \"BUY AMERICAN\" at \"a much higher level,\" and stop buying oil from Russia, according to Trump. ",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.753949761390686,
+    "sentiment_positive": 0.753949761390686,
+    "sentiment_negative": 0.02121659927070141,
+    "sentiment_neutral": 0.22483369708061218,
+    "sector": "Energy"
+  },
+  {
+    "title": "CNBC Daily Open: India and U.S. strike a trade deal, and markets shrug off precious metals rout",
+    "source": "CNBC",
+    "published_date": "2026-02-02T15:03:52",
+    "url": "https://finnhub.io/api/news?id=bc2314a333ee166d06873bf0ae7687ecba30e6a103fc115bf1733f32cfc85f6c",
+    "content": "As part of the deal, New Delhi will \"BUY AMERICAN\" at \"a much higher level,\" and stop buying oil from Russia, according to Trump. ",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.563923716545105,
+    "sentiment_positive": 0.563923716545105,
+    "sentiment_negative": 0.02216625027358532,
+    "sentiment_neutral": 0.41391006112098694,
+    "sector": "Energy"
+  },
+  {
+    "title": "Wall Street Breakfast Podcast: HIMS Loses Weight In Premarket Trade",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-09T02:00:14",
+    "url": "https://finnhub.io/api/news?id=e835d130187ea689e2b8d54b37bd0a74706ccba9bdb78183ff10b140c4e7d136",
+    "content": "Biggest stock movers Monday: SOFI, HIMS, more. Samsung shares jump on report of imminent HBM4 mass production. China's Luckin Coffee targets Starbucksâ premium market with first flagship.",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.7114255428314209,
+    "sentiment_positive": 0.7114255428314209,
+    "sentiment_negative": 0.10973365604877472,
+    "sentiment_neutral": 0.17884080111980438,
+    "sector": "Consumer"
+  },
+  {
     "title": "Walmart, Target welcome new CEOs: TD Cowen's Oliver Chen on what's next for both companies",
     "source": "CNBC",
     "published_date": "2026-02-02T03:23:33",
@@ -896,6 +840,20 @@
     "sector": "General Market"
   },
   {
+    "title": "Erratic behavior in bitcoin, silver and memory stocks threatens to unnerve bull market",
+    "source": "CNBC",
+    "published_date": "2026-02-02T03:21:02",
+    "url": "https://finnhub.io/api/news?id=6da6134e1ce8891addcd91707cff7a23cfce3960e5fabb95ccd95a4a01b372d0",
+    "content": "For a broadly positive start to a year, though, there are a striking number of caveats, extremes and oddities for skeptics to invoke.",
+    "data_source": "finnhub",
+    "sentiment_label": "negative",
+    "sentiment_score": 0.8000423312187195,
+    "sentiment_positive": 0.029233068227767944,
+    "sentiment_negative": 0.8000423312187195,
+    "sentiment_neutral": 0.1707245409488678,
+    "sector": "Financial"
+  },
+  {
     "title": "Pfizer: 'Hold' As Patent Cliff Looms, Along With Need For Differentiating Factor In Obesity",
     "source": "SeekingAlpha",
     "published_date": "2026-02-08T17:19:15",
@@ -908,6 +866,48 @@
     "sentiment_negative": 0.9684715270996094,
     "sentiment_neutral": 0.02222214825451374,
     "sector": "Healthcare"
+  },
+  {
+    "title": "Curious about the most active S&P500 stocks in today's session?",
+    "source": "ChartMill",
+    "published_date": "2026-02-05T14:05:02",
+    "url": "https://finnhub.io/api/news?id=0217271bcd4b9699f934e90920418d81ea1bb7ab228b62f238849b6530d9d7cf",
+    "content": "Stay informed about the most active S&P500 stocks in today's session as we take a closer look at what's happening on the US markets on Thursday. Discover the stocks that are generating the highest trading volume and driving market activity.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.9158027172088623,
+    "sentiment_positive": 0.06603968143463135,
+    "sentiment_negative": 0.01815764792263508,
+    "sentiment_neutral": 0.9158027172088623,
+    "sector": "General Market"
+  },
+  {
+    "title": "My Ultimate Strategy For High Income And Market-Beating Returns",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-08T08:05:00",
+    "url": "https://finnhub.io/api/news?id=69389ae220e52d91d0fe724205b7d4acf716ed36127cd4701104b2ea0938d81c",
+    "content": "Index investing carries hidden risks and popular dividend strategies may disappoint; one overlooked approach can reshape your total returns. Learn why it wins.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.9005746841430664,
+    "sentiment_positive": 0.062353506684303284,
+    "sentiment_negative": 0.0370718277990818,
+    "sentiment_neutral": 0.9005746841430664,
+    "sector": "Financial"
+  },
+  {
+    "title": "SunOpta: Gone Too Soon",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-08T04:32:13",
+    "url": "https://finnhub.io/api/news?id=59355ee0227d28f8788112a86ddc072ef082f7c90f6b2fce89ed0c117239141e",
+    "content": "SunOpta Inc. leads the plant-based beverage market and fruit snack sector; a $6.50/share go-private deal limits upside. Find out why STKL stock is a hold.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.9201387763023376,
+    "sentiment_positive": 0.041511405259370804,
+    "sentiment_negative": 0.03834986686706543,
+    "sentiment_neutral": 0.9201387763023376,
+    "sector": "Financial"
   },
   {
     "title": "Exxon Mobil CEO Darren Woods on Q4 results: 2025 production highest in 40 years",
@@ -964,6 +964,20 @@
     "sentiment_negative": 0.5850735306739807,
     "sentiment_neutral": 0.3167382478713989,
     "sector": "General Market"
+  },
+  {
+    "title": "Goldman Sachs: Stocks proving more resilient than most assets, sets attractive backdrop for equities",
+    "source": "CNBC",
+    "published_date": "2026-01-29T19:09:56",
+    "url": "https://finnhub.io/api/news?id=dc46e660b5307bc9b846278314453919bb2973e8528ddbd4dded07f72eec9a9d",
+    "content": "Goldman Sachs' Ben Snider thinks the AI trade is cooling, but that corporate capex is still driving gains. He also says the broadening of equity market returns is set to continue.",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.9262601137161255,
+    "sentiment_positive": 0.9262601137161255,
+    "sentiment_negative": 0.02639448270201683,
+    "sentiment_neutral": 0.04734542965888977,
+    "sector": "Financial"
   },
   {
     "title": "Hims & Hers stock poised for heavy losses after quick U-turn on plan for oral Wegovy competitor",
@@ -1036,6 +1050,20 @@
     "sector": "Healthcare"
   },
   {
+    "title": "The first five years of retirement are crucial. Here’s how to make sure your money lasts the rest of your life.",
+    "source": "MarketWatch",
+    "published_date": "2026-02-09T12:59:00",
+    "url": "https://www.marketwatch.com/story/the-first-five-years-of-retirement-are-crucial-heres-how-to-make-sure-your-money-lasts-the-rest-of-your-life-dbfc1d80",
+    "content": "As retirees go from getting a regular paycheck to spending their hard-earned savings, there are a few factors that can push them off course financially.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.662966251373291,
+    "sentiment_positive": 0.04186023399233818,
+    "sentiment_negative": 0.2951735258102417,
+    "sentiment_neutral": 0.662966251373291,
+    "sector": "Financial"
+  },
+  {
     "title": "How to read people and master your body language to be more influential at work",
     "source": "CNBC",
     "published_date": "2026-02-09T09:00:01",
@@ -1050,18 +1078,32 @@
     "sector": "General Market"
   },
   {
-    "title": "Eli Lilly: Positives Outweigh The Concerns",
+    "title": "JPMorgan: An Attractive Long-Term Idea For Income And Capital Gains",
     "source": "SeekingAlpha",
-    "published_date": "2026-02-05T12:28:36",
-    "url": "https://finnhub.io/api/news?id=e4377796e607ff03748adcc3aa84add5e2e3f58e2478de07bc9aa56c98f9a9b2",
-    "content": "Eli Lilly and Company earnings beat lifts stock: revenue/EPS beat guidance, and the 2026 outlook looks strong, but watch Zepbound price cuts. Click for this LLY update.",
+    "published_date": "2026-02-07T06:40:00",
+    "url": "https://finnhub.io/api/news?id=908eaa7f071842173893dbe4e9a5ac1400699d384e396530455ded0c8d4eb7f7",
+    "content": "JPMorgan continues to impress, with earnings exceeding expectations. Read more about the banking giant's preferred shares.",
     "data_source": "finnhub",
     "sentiment_label": "positive",
-    "sentiment_score": 0.8527008295059204,
-    "sentiment_positive": 0.8527008295059204,
-    "sentiment_negative": 0.02954670414328575,
-    "sentiment_neutral": 0.11775247007608414,
-    "sector": "Healthcare"
+    "sentiment_score": 0.892080545425415,
+    "sentiment_positive": 0.892080545425415,
+    "sentiment_negative": 0.009426966309547424,
+    "sentiment_neutral": 0.09849244356155396,
+    "sector": "Financial"
+  },
+  {
+    "title": "Chevron CEO Mike Wirth on Q4 earnings",
+    "source": "CNBC",
+    "published_date": "2026-01-30T04:35:12",
+    "url": "https://finnhub.io/api/news?id=55b84137b3f095390adf52ab52d6cb27d0f30f81bf664b09024145224df8107b",
+    "content": "Mike Wirth, chairman and CEO of Chevron, joins 'Squawk on the Street' to discuss the company's latest earnings report, Venezuela, and more.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.9278499484062195,
+    "sentiment_positive": 0.02783583477139473,
+    "sentiment_negative": 0.04431414231657982,
+    "sentiment_neutral": 0.9278499484062195,
+    "sector": "Energy"
   },
   {
     "title": "Kroger’s stock surges as the grocer finally names a new CEO",
@@ -1078,6 +1120,62 @@
     "sector": "Consumer"
   },
   {
+    "title": "3 signs your DoorDash or UberEats habit is wrecking your financial health",
+    "source": "MarketWatch",
+    "published_date": "2026-02-06T11:04:00",
+    "url": "https://www.marketwatch.com/story/3-signs-your-doordash-or-ubereats-habit-is-wrecking-your-financial-health-56139258",
+    "content": "As Americans struggle to afford necessities such as housing, transportation, insurance, childcare and education, many households — including low- and middle-income ones — are seeing another expense creep up in their monthly budgets: restaurant-delivery apps.",
+    "data_source": "finnhub",
+    "sentiment_label": "negative",
+    "sentiment_score": 0.9444848299026489,
+    "sentiment_positive": 0.011480854824185371,
+    "sentiment_negative": 0.9444848299026489,
+    "sentiment_neutral": 0.044034384191036224,
+    "sector": "Financial"
+  },
+  {
+    "title": "Instacart: Fair Fundamentals, But Long-Term Concerns Keep Me At Sell",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-06T05:51:28",
+    "url": "https://finnhub.io/api/news?id=e2c15af5793226bf390e9492d09e5fd1bf7206d7a127ebdd3f8f8512983a347d",
+    "content": "Maplebear Inc. aka Instacart faces regulatory costs, competition, and volume drops; 20x P/E and slow growth define the outlook. See why CART stock is a sell.",
+    "data_source": "finnhub",
+    "sentiment_label": "negative",
+    "sentiment_score": 0.9354755878448486,
+    "sentiment_positive": 0.013246124610304832,
+    "sentiment_negative": 0.9354755878448486,
+    "sentiment_neutral": 0.05127827823162079,
+    "sector": "General Market"
+  },
+  {
+    "title": "Mastercard (MA): Market Dominance And The $17 Billion Cash Flow Story | 2-Minute Analysis",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-06T06:00:00",
+    "url": "https://finnhub.io/api/news?id=c0d487519ff7f1cde4ed47f642cc67af593de0f53174dbb62a3dc094ad7a17ed",
+    "content": "Mastercard (MA) stock review: Discover why MA has an A+ Profitability grade and 62% EBITDA margins despite a stretched valuation in this 2-Minute Analysis.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.5580102205276489,
+    "sentiment_positive": 0.40167903900146484,
+    "sentiment_negative": 0.04031076282262802,
+    "sentiment_neutral": 0.5580102205276489,
+    "sector": "Financial"
+  },
+  {
+    "title": "What Moved Markets This Week",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-07T02:24:10",
+    "url": "https://finnhub.io/api/news?id=643ea615ffee1b806a7beae86b37cf6fcfe436cda35455a1a6fe3c134687ddc2",
+    "content": "Weekly stock market update: Dow hits 50,000 as tech sells off; Bitcoin volatility, jobs data and top stock calls.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.8071644306182861,
+    "sentiment_positive": 0.07613414525985718,
+    "sentiment_negative": 0.11670143902301788,
+    "sentiment_neutral": 0.8071644306182861,
+    "sector": "General Market"
+  },
+  {
     "title": "ConocoPhillips: Cash-First Upstream Investing Has A Case",
     "source": "SeekingAlpha",
     "published_date": "2026-02-06T04:23:24",
@@ -1090,34 +1188,6 @@
     "sentiment_negative": 0.009314528666436672,
     "sentiment_neutral": 0.7223021984100342,
     "sector": "Energy"
-  },
-  {
-    "title": "The Great Substitution: Why Investors Are Skipping Bonds For Dividend Stocks",
-    "source": "SeekingAlpha",
-    "published_date": "2026-02-06T03:30:00",
-    "url": "https://finnhub.io/api/news?id=7533928ccae0f193e7a041abdc68af00767480dc963c723fde8605c88a614f6f",
-    "content": "RSP ETF is a compelling Strong Buy to capture the rotation from growth to dividend/value stocks in 2026. Click here to find out why RSP stock is a Hold.",
-    "data_source": "finnhub",
-    "sentiment_label": "neutral",
-    "sentiment_score": 0.8232623934745789,
-    "sentiment_positive": 0.16584929823875427,
-    "sentiment_negative": 0.01088834460824728,
-    "sentiment_neutral": 0.8232623934745789,
-    "sector": "General Market"
-  },
-  {
-    "title": "NFL heads into Super Bowl after season of record ratings, paving way for TV-rights bonanza",
-    "source": "MarketWatch",
-    "published_date": "2026-02-06T14:35:00",
-    "url": "https://www.marketwatch.com/story/nfl-heads-into-super-bowl-after-season-of-record-ratings-paving-way-for-tv-rights-bonanza-bb8f897c",
-    "content": "The NFL hopes that Sunday’s Super Bowl LX between the Seattle Seahawks and New England Patriots will top last year’s record TV ratings, after a season in which the league notched its highest ratings in 36 years.",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.897020161151886,
-    "sentiment_positive": 0.897020161151886,
-    "sentiment_negative": 0.01877225749194622,
-    "sentiment_neutral": 0.08420754969120026,
-    "sector": "General Market"
   },
   {
     "title": "Big Pharma's Earnings Week: Strong Performance, Obesity Wars, LOE Management And More",
@@ -1148,102 +1218,32 @@
     "sector": "Healthcare"
   },
   {
-    "title": "Chevron earnings beat as production hits record with upside expected in Venezuela",
-    "source": "CNBC",
-    "published_date": "2026-01-30T01:17:09",
-    "url": "https://finnhub.io/api/news?id=b937936246fc84212b58c7dea75fd0536add5f6f2017e50b531745eeef2ff36a",
-    "content": "The oil giant beat expectations despite a bearish market for crude, which logged its biggest annual price decline since 2020. ",
-    "data_source": "finnhub",
-    "sentiment_label": "negative",
-    "sentiment_score": 0.7030778527259827,
-    "sentiment_positive": 0.2775963544845581,
-    "sentiment_negative": 0.7030778527259827,
-    "sentiment_neutral": 0.019325818866491318,
-    "sector": "Energy"
-  },
-  {
-    "title": "JEPQ: The King Is Back",
-    "source": "SeekingAlpha",
-    "published_date": "2026-02-06T10:35:20",
-    "url": "https://finnhub.io/api/news?id=48a3a12b71b77c904b465ecdd25be41aad5db5c5be24f9aac856c6158b304128",
-    "content": "Tech pullback and higher volatility may boost covered call ETF income. Read the latest analysis on the JPMorgan Nasdaq Equity Premium Income ETF.",
-    "data_source": "finnhub",
-    "sentiment_label": "negative",
-    "sentiment_score": 0.4949772357940674,
-    "sentiment_positive": 0.14150778949260712,
-    "sentiment_negative": 0.4949772357940674,
-    "sentiment_neutral": 0.3635149598121643,
-    "sector": "General Market"
-  },
-  {
-    "title": "Four Things To Consider In The January 2026 CPI Report",
-    "source": "SeekingAlpha",
-    "published_date": "2026-02-07T03:00:00",
-    "url": "https://finnhub.io/api/news?id=c0aef97e0d1c1e6f1b9a69c7e722b53e871ba40fccff9bb259b6ffd25334d0ab",
-    "content": "January CPI outlook: inflation may stay sticky, keeping Fed rates higher. Read the full analysis here.",
-    "data_source": "finnhub",
-    "sentiment_label": "negative",
-    "sentiment_score": 0.6712217926979065,
-    "sentiment_positive": 0.030374886468052864,
-    "sentiment_negative": 0.6712217926979065,
-    "sentiment_neutral": 0.298403263092041,
-    "sector": "General Market"
-  },
-  {
-    "title": "Exxon Mobil Corp (NYSE:XOM) Presents a Strong Case for Defensive Dividend Investors",
-    "source": "ChartMill",
-    "published_date": "2026-02-05T06:21:31",
-    "url": "https://finnhub.io/api/news?id=23efcd40f57c878da5c9262f8285d96b6e071e73dbf690678fbcdceb2afecc8e",
-    "content": "ExxonMobil offers a reliable ~3.5% dividend yield, supported by a strong balance sheet and a long history of shareholder payouts, making it a candidate for income-focused portfolios.",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.9023074507713318,
-    "sentiment_positive": 0.9023074507713318,
-    "sentiment_negative": 0.008983992971479893,
-    "sentiment_neutral": 0.08870856463909149,
-    "sector": "Energy"
-  },
-  {
-    "title": "These S&P500 stocks that are showing activity before the opening bell on Friday.",
-    "source": "ChartMill",
-    "published_date": "2026-02-06T08:35:04",
-    "url": "https://finnhub.io/api/news?id=44a1f0afcb7373dbd65b711be15eaeed436d4b9b53392f9bac070ef0d69a9bbf",
-    "content": "The US market session of Friday has yet to be opened, let's have a look at the top S&P500 gainers and losers in the pre-market session today.",
+    "title": "Why SpaceX is putting a ‘self-growing’ city on the moon over Elon Musk’s Mars dreams",
+    "source": "MarketWatch",
+    "published_date": "2026-02-09T13:05:00",
+    "url": "https://www.marketwatch.com/story/why-spacex-is-putting-a-self-growing-city-on-the-moon-over-elon-musks-mars-dreams-2b6331d9",
+    "content": "It could take more than two decades — and a lot of cash — to settle the Red Planet. The moon is a somewhat easier target.",
     "data_source": "finnhub",
     "sentiment_label": "neutral",
-    "sentiment_score": 0.7247532606124878,
-    "sentiment_positive": 0.037304483354091644,
-    "sentiment_negative": 0.23794223368167877,
-    "sentiment_neutral": 0.7247532606124878,
-    "sector": "General Market"
+    "sentiment_score": 0.9002751111984253,
+    "sentiment_positive": 0.08784939348697662,
+    "sentiment_negative": 0.011875439435243607,
+    "sentiment_neutral": 0.9002751111984253,
+    "sector": "Consumer"
   },
   {
-    "title": "Chevron CEO says Venezuela is taking positive steps to protect private oil investment",
-    "source": "CNBC",
-    "published_date": "2026-01-30T05:42:32",
-    "url": "https://finnhub.io/api/news?id=cb2de9444efba9542bcbe3efb5d6445b05a88f4ba30f20b316d38c9fc16b21c7",
-    "content": "Chevron is the only U.S. oil major operating in Venezuela through a special license issued by the Treasury Department.",
+    "title": "Eli Lilly: Positives Outweigh The Concerns",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-05T12:28:36",
+    "url": "https://finnhub.io/api/news?id=e4377796e607ff03748adcc3aa84add5e2e3f58e2478de07bc9aa56c98f9a9b2",
+    "content": "Eli Lilly and Company earnings beat lifts stock: revenue/EPS beat guidance, and the 2026 outlook looks strong, but watch Zepbound price cuts. Click for this LLY update.",
     "data_source": "finnhub",
     "sentiment_label": "positive",
-    "sentiment_score": 0.6914065480232239,
-    "sentiment_positive": 0.6914065480232239,
-    "sentiment_negative": 0.008500123396515846,
-    "sentiment_neutral": 0.3000933527946472,
-    "sector": "Energy"
-  },
-  {
-    "title": "Workday CEO Carl Eschenbach is stepping down, co-founder Aneel Bhusri to take over",
-    "source": "CNBC",
-    "published_date": "2026-02-09T04:42:14",
-    "url": "https://finnhub.io/api/news?id=2cd318a461a3d0c07402c30248ca986100bee6b4c27ec0d428385b3ce49a0949",
-    "content": "The company's co-founder, Aneel Bhusri, who has previously served as chief executive, will replace Eschenbach.",
-    "data_source": "finnhub",
-    "sentiment_label": "neutral",
-    "sentiment_score": 0.8240153193473816,
-    "sentiment_positive": 0.01947152614593506,
-    "sentiment_negative": 0.15651318430900574,
-    "sentiment_neutral": 0.8240153193473816,
-    "sector": "General Market"
+    "sentiment_score": 0.8527008295059204,
+    "sentiment_positive": 0.8527008295059204,
+    "sentiment_negative": 0.02954670414328575,
+    "sentiment_neutral": 0.11775247007608414,
+    "sector": "Healthcare"
   },
   {
     "title": "Starbucks CEO Brian Niccol on turnaround plan: This is really just the beginning",
@@ -1260,143 +1260,143 @@
     "sector": "Consumer"
   },
   {
-    "title": "AppLovin: Be Greedy When Others Are Fearful",
+    "title": "Most U.S. Bank Stocks Rallied In January",
     "source": "SeekingAlpha",
-    "published_date": "2026-02-05T04:45:24",
-    "url": "https://finnhub.io/api/news?id=5ae63caa02fdc9e47cd76efa6aaf0e9fd0e6fba95f956d702ba7a1793fd6be74",
-    "content": "AppLovin Corporation rated Strong Buy: panic-driven dip vs strong fundamentals, surging revenue/EPS, and attractive valuation. Click for this APP earnings preview.",
+    "published_date": "2026-02-06T01:25:00",
+    "url": "https://finnhub.io/api/news?id=e4159a06498b7dd6c5bd612b00ab6b7e903154ebd52d21740dec15579a215de5",
+    "content": "The majority of US bank stocks outperformed the broader market in January for the third consecutive month. Read more here.",
     "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.5506511330604553,
-    "sentiment_positive": 0.5506511330604553,
-    "sentiment_negative": 0.24160875380039215,
-    "sentiment_neutral": 0.20774005353450775,
-    "sector": "General Market"
+    "sentiment_label": "negative",
+    "sentiment_score": 0.5123557448387146,
+    "sentiment_positive": 0.2698226273059845,
+    "sentiment_negative": 0.5123557448387146,
+    "sentiment_neutral": 0.2178216129541397,
+    "sector": "Financial"
   },
   {
-    "title": "AbbVie Q4 Earnings Review: I May Have Just Made A Huge Mistake",
+    "title": "Make Your Portfolio Healthy Again: The Cigna Group",
     "source": "SeekingAlpha",
-    "published_date": "2026-02-04T12:45:04",
-    "url": "https://finnhub.io/api/news?id=7e12f776e2d5a985f8613ff663e4398681718beb613ef252c420cbde44220052",
-    "content": "AbbVie Inc. Q4 earnings and guidance update: Skyrizi/Rinvoq growth, dividend, and key risksâsee why upside looks limited and act now. Click for this ABBV update.",
+    "published_date": "2026-02-05T06:56:10",
+    "url": "https://finnhub.io/api/news?id=c8193ce3ce664f087f76fa1ed8b02cde36ccc76497fe2872e7f7333f5f03ae36",
+    "content": "The Cigna Group looks deeply undervalued with a 9x forward P/E, a 10â14% EPS growth target, a 2.2% yield, and buybacks. Click here for this CI earnings update.",
     "data_source": "finnhub",
     "sentiment_label": "neutral",
-    "sentiment_score": 0.6472790241241455,
-    "sentiment_positive": 0.031025480479002,
-    "sentiment_negative": 0.3216954469680786,
-    "sentiment_neutral": 0.6472790241241455,
+    "sentiment_score": 0.718638002872467,
+    "sentiment_positive": 0.13148155808448792,
+    "sentiment_negative": 0.14988049864768982,
+    "sentiment_neutral": 0.718638002872467,
     "sector": "Healthcare"
   },
   {
-    "title": "Starbucks plots the next phase of its turnaround with new drinks, loyalty program tweaks",
-    "source": "CNBC",
-    "published_date": "2026-01-29T02:00:23",
-    "url": "https://finnhub.io/api/news?id=e8b67b0752ea3dba81dc74d6d51b8bf493ee92aaa312d3ba8839800c1bf054f8",
-    "content": "Starbucks released a long-term forecast and shared more details about how it plans to hit those financial targets at an investor presentation.",
+    "title": "Eli Lilly and Company (LLY) Q4 2025 Earnings Call Transcript",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-04T15:00:46",
+    "url": "https://finnhub.io/api/news?id=a3cb0e2cc825408b3c2410b3fb6f27b1ac842ce594f9e653c215c9ecce279f53",
+    "content": "Eli Lilly and Company (LLY) Q4 2025 Earnings Call February 4, 2026 10:00 AM ESTCompany ParticipantsMike Czapar - Director of Investor RelationsDavid Ricks -...",
     "data_source": "finnhub",
     "sentiment_label": "neutral",
-    "sentiment_score": 0.5493837594985962,
-    "sentiment_positive": 0.4380776882171631,
-    "sentiment_negative": 0.012538568116724491,
-    "sentiment_neutral": 0.5493837594985962,
-    "sector": "Consumer"
+    "sentiment_score": 0.9187419414520264,
+    "sentiment_positive": 0.0663573369383812,
+    "sentiment_negative": 0.01490072626620531,
+    "sentiment_neutral": 0.9187419414520264,
+    "sector": "Healthcare"
   },
   {
-    "title": "ConocoPhillips (NYSE:COP) Reports Mixed 2025 Results, Announces $1 Billion Cost-Cutting Plan for 2026",
-    "source": "ChartMill",
-    "published_date": "2026-02-05T08:34:30",
-    "url": "https://finnhub.io/api/news?id=37d580a7cde25e7f0f7042f7ee5b1852a81b21bd0c82f1eaf409eedb84658ac8",
-    "content": "ConocoPhillips reported lower 2025 earnings due to weak prices but announced a $1 billion cost-cutting plan for 2026 and a strong shareholder return commitment.",
+    "title": "Fed holds interest rates steady: What that means for mortgages, credit cards and loans",
+    "source": "CNBC",
+    "published_date": "2026-01-28T09:01:19",
+    "url": "https://finnhub.io/api/news?id=7bf16a45dd20a8bcdc6f1a7778d2996a7dc01a2544c4e17c8850a4b125cbf9b0",
+    "content": "From mortgage rates and auto loans to credit cards and savings accounts, here's a look at how the January Fed decision could affect your finances.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.8893762826919556,
+    "sentiment_positive": 0.027751969173550606,
+    "sentiment_negative": 0.08287171274423599,
+    "sentiment_neutral": 0.8893762826919556,
+    "sector": "Financial"
+  },
+  {
+    "title": "UnitedHealth best equipped to weather challenging Medicare rate environment: Piper Sandler’s Tassan",
+    "source": "CNBC",
+    "published_date": "2026-01-27T08:59:07",
+    "url": "https://finnhub.io/api/news?id=021d4cc38cd76fb5644839194e5585ff4b3cd6a75453da2c34a32f94939ab905",
+    "content": "Jessica Tassan, Piper Sandler senior research analyst, joins 'The Exchange' to discuss Tassan's thoughts on UnitedHealth, the Medicare proposal change and much more.",
+    "data_source": "finnhub",
+    "sentiment_label": "neutral",
+    "sentiment_score": 0.8844126462936401,
+    "sentiment_positive": 0.10311055183410645,
+    "sentiment_negative": 0.012476773001253605,
+    "sentiment_neutral": 0.8844126462936401,
+    "sector": "Financial"
+  },
+  {
+    "title": "Asia markets seeing 'unbelievable' rush of capital, driving equity rallies and IPO frenzy",
+    "source": "CNBC",
+    "published_date": "2026-01-26T17:58:38",
+    "url": "https://finnhub.io/api/news?id=1e5a4ce2a98bf8319c853fde1506e1bfb1ed6622412b08587981b884f9161db2",
+    "content": "Asian equity markets are commanding global investor attention on the back of an IPO surge and rising cross-border, said JPMorgan and Goldman Sachs.",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.8917492628097534,
+    "sentiment_positive": 0.8917492628097534,
+    "sentiment_negative": 0.06103522330522537,
+    "sentiment_neutral": 0.04721546918153763,
+    "sector": "Financial"
+  },
+  {
+    "title": "Visa Vs. Mastercard's Earnings Review: Who Won The Quarter Is The One I Am Buying",
+    "source": "SeekingAlpha",
+    "published_date": "2026-02-03T05:28:55",
+    "url": "https://finnhub.io/api/news?id=5ed5ea41224536ea50eb666690c7583c8a51212cb731bff9919053575f9b48c2",
+    "content": "Visa Inc. vs Mastercard Incorporated: leading global payment networks benefiting from digital payment trends, margins and pricing power. Click for more on V and MA.",
+    "data_source": "finnhub",
+    "sentiment_label": "positive",
+    "sentiment_score": 0.5142528414726257,
+    "sentiment_positive": 0.5142528414726257,
+    "sentiment_negative": 0.00954227801412344,
+    "sentiment_neutral": 0.4762047827243805,
+    "sector": "Financial"
+  },
+  {
+    "title": "Jeep maker Stellantis is taking $26 billion hit over miscalculating EV demand",
+    "source": "MarketWatch",
+    "published_date": "2026-02-06T06:02:00",
+    "url": "https://www.marketwatch.com/story/jeep-maker-stellantis-is-taking-26-billion-hit-over-miscalculating-ev-demand-e5c6abfa",
+    "content": "Shares of Stellantis are  headed for their worst-ever day of trading after the carmaker announced a massive charge to reset its business.",
     "data_source": "finnhub",
     "sentiment_label": "negative",
-    "sentiment_score": 0.9500450491905212,
-    "sentiment_positive": 0.0377802699804306,
-    "sentiment_negative": 0.9500450491905212,
-    "sentiment_neutral": 0.012174737639725208,
-    "sector": "Energy"
+    "sentiment_score": 0.967677652835846,
+    "sentiment_positive": 0.009365832433104515,
+    "sentiment_negative": 0.967677652835846,
+    "sentiment_neutral": 0.02295648865401745,
+    "sector": "Financial"
   },
   {
-    "title": "Walmart: The First Trillion-Dollar Big Box",
+    "title": "Financial Sector Overview: Optimism Up, Stocks Down To Start 2026",
     "source": "SeekingAlpha",
-    "published_date": "2026-02-03T23:30:00",
-    "url": "https://finnhub.io/api/news?id=0db046b65f26faacbbb63004403112dfc688f2862f3b8dea54921112036984d0",
-    "content": "Walmart (WMT) has had an amazing run so far during the 2020s, with its market cap rising from a little more than $300 billion in early 2020 to more than $1 trillion today. Read more here...",
+    "published_date": "2026-02-02T06:53:48",
+    "url": "https://finnhub.io/api/news?id=7dd9e7cdadf4aa65877b320eedefd098c99c6aa9c622bfa4a15cc1ae25d2138d",
+    "content": "The financial sector faces a disconnectâstrong 2025 results and 2026 optimism contrast with XLFâs underperformance YTD. Read what investors need to know.",
     "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.6960391402244568,
-    "sentiment_positive": 0.6960391402244568,
-    "sentiment_negative": 0.011640263721346855,
-    "sentiment_neutral": 0.2923205494880676,
-    "sector": "Consumer"
+    "sentiment_label": "negative",
+    "sentiment_score": 0.8521395921707153,
+    "sentiment_positive": 0.02632196992635727,
+    "sentiment_negative": 0.8521395921707153,
+    "sentiment_neutral": 0.12153839319944382,
+    "sector": "Financial"
   },
   {
-    "title": "Issa Rae shares the simple exercise she uses twice a year to set herself up for success—it includes pens, lists and a 'superpower day'",
+    "title": "Fed is likely to hold interest rates steady, resisting Trump pressure. Here’s what that means for borrowers",
     "source": "CNBC",
-    "published_date": "2026-02-07T09:15:02",
-    "url": "https://www.cnbc.com/2026/02/07/issa-rae-i-use-this-exercise-twice-a-year-to-set-myself-up-for-success.html",
-    "content": "Issa Rae writes down her ideas and goals in a notebook on New Year's Day, and revisits them six months later, to stay on track for achieving them, she says.",
+    "published_date": "2026-01-26T06:10:15",
+    "url": "https://finnhub.io/api/news?id=b30f838f3484b9f617c87b4eb52aa1e7aa2b65c3331dd15de0308f0a1ef3e57e",
+    "content": "From mortgage rates to auto loans and credit cards, here’s a look at how the upcoming January Fed decision may affect your finances.",
     "data_source": "finnhub",
     "sentiment_label": "neutral",
-    "sentiment_score": 0.9370220899581909,
-    "sentiment_positive": 0.04190227389335632,
-    "sentiment_negative": 0.02107555978000164,
-    "sentiment_neutral": 0.9370220899581909,
-    "sector": "General Market"
-  },
-  {
-    "title": "Jim Cramer names 3 stocks bearing the brunt of Trump’s agenda – and 2 others benefiting",
-    "source": "CNBC",
-    "published_date": "2026-01-27T13:24:39",
-    "url": "https://finnhub.io/api/news?id=245f522b139cd8196d3b4762f66e130723c4b3479697dd3ed0817310f6da2fc3",
-    "content": "President Donald Trump is a force to be reckoned with in the stock market — but whether he's helping or hurting companies depends on where they sit.",
-    "data_source": "finnhub",
-    "sentiment_label": "neutral",
-    "sentiment_score": 0.8126073479652405,
-    "sentiment_positive": 0.04869968444108963,
-    "sentiment_negative": 0.13869298994541168,
-    "sentiment_neutral": 0.8126073479652405,
-    "sector": "General Market"
-  },
-  {
-    "title": "Couple bought a 140-year-old New Jersey home for $550,000 and spent $172,000 renovating it—take a look inside",
-    "source": "CNBC",
-    "published_date": "2026-02-07T10:00:01",
-    "url": "https://www.cnbc.com/2026/02/07/century-old-house-new-jersey.html",
-    "content": "Amanda and Vincent DeRise lived in New York City for years before they decided to buy a house from the 1800s in Atlantic Highlands, New Jersey.",
-    "data_source": "finnhub",
-    "sentiment_label": "neutral",
-    "sentiment_score": 0.9332270622253418,
-    "sentiment_positive": 0.04097527638077736,
-    "sentiment_negative": 0.025797663256525993,
-    "sentiment_neutral": 0.9332270622253418,
-    "sector": "General Market"
-  },
-  {
-    "title": "Evercore ISI analyst breaks down Starbucks' earnings",
-    "source": "CNBC",
-    "published_date": "2026-01-28T06:59:12",
-    "url": "https://finnhub.io/api/news?id=45b0b5d0b9964cb0745bb222bf37f279466c00f0eafd8d106e143e10a1f19696",
-    "content": "David Palmer, senior managing director at Evercore ISI, joins 'Money Movers' to discuss Starbucks' latest earnings result.",
-    "data_source": "finnhub",
-    "sentiment_label": "neutral",
-    "sentiment_score": 0.7179080843925476,
-    "sentiment_positive": 0.03153125196695328,
-    "sentiment_negative": 0.2505607008934021,
-    "sentiment_neutral": 0.7179080843925476,
-    "sector": "Consumer"
-  },
-  {
-    "title": "The SCHD ETF Alternative Strategy Started 2026 Strong",
-    "source": "SeekingAlpha",
-    "published_date": "2026-02-03T17:01:36",
-    "url": "https://finnhub.io/api/news?id=593bfb3fa6b8b24976aad81c06a1d9fee2515a3228fe5782abf9b477d401f30a",
-    "content": "Explore a SCHD-inspired 4-factor dividend growth portfolio using quality metrics to beat SCHD and target 12%+ CAGR.",
-    "data_source": "finnhub",
-    "sentiment_label": "positive",
-    "sentiment_score": 0.9245724678039551,
-    "sentiment_positive": 0.9245724678039551,
-    "sentiment_negative": 0.008306844159960747,
-    "sentiment_neutral": 0.06712061911821365,
-    "sector": "Consumer"
+    "sentiment_score": 0.9176682233810425,
+    "sentiment_positive": 0.03959576040506363,
+    "sentiment_negative": 0.04273606464266777,
+    "sentiment_neutral": 0.9176682233810425,
+    "sector": "Financial"
   }
 ]

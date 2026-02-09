@@ -320,10 +320,10 @@ Context from news articles:
 
 Question: {question}
 
-Provide a clear answer based on the news articles, acknowledging sentiment trends where relevant."""
+Provide a clear answer based on the news articles, acknowledging sentiment trends where relevant, while clearly answering the question."""
 
 
-def answer_question(question, num_sources_slider):
+def answer_question(question):
     """Process a question and return answer with detailed metrics."""
     if not question.strip():
         yield "", "", "", "", "", ""
@@ -332,8 +332,8 @@ def answer_question(question, num_sources_slider):
     try:
         start_time = time.time()
 
-        # Retrieval
-        docs_with_scores, retrieval_time = _retrieve_documents(question, num_sources_slider)
+        # Retrieval (hardcoded to 5 sources)
+        docs_with_scores, retrieval_time = _retrieve_documents(question, num_sources=5)
 
         # Get sentiment summary for prompt context (not for display)
         sentiment_summary = get_overall_sentiment_summary(docs_with_scores)
@@ -453,14 +453,6 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
                 submit_btn = gr.Button("Analyze", variant="primary", scale=2)
                 clear_btn = gr.Button("Clear", scale=1)
 
-            # Advanced options
-            with gr.Accordion("Advanced Options", open=False):
-                num_sources_slider = gr.Slider(
-                    3, 10, value=5, step=1,
-                    label="Number of sources to retrieve",
-                    info="More sources = more comprehensive but slower"
-                )
-
             # Example questions
             gr.Markdown("### Example Questions")
             gr.Examples(
@@ -532,13 +524,13 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     # Connect functions
     submit_btn.click(
         fn=answer_question,
-        inputs=[question_input, num_sources_slider],
+        inputs=[question_input],
         outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
     )
 
     question_input.submit(
         fn=answer_question,
-        inputs=[question_input, num_sources_slider],
+        inputs=[question_input],
         outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
     )
 

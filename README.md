@@ -1,7 +1,7 @@
 ---
 title: Financial News RAG Analyst
-colorFrom: emerald
-colorTo: teal
+colorFrom: green
+colorTo: gray
 sdk: docker
 pinned: false
 license: mit

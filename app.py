@@ -8,7 +8,7 @@ import time
 import json
 import os
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from config_loader import get_config
 
 # Load configuration
@@ -282,10 +282,26 @@ def get_overall_sentiment_summary(docs_with_scores):
     }
 
 
-def _retrieve_documents(search_query, num_sources):
-    """Retrieve documents and measure time."""
+DATE_FILTER_DAYS = {
+    "Last Week": 7,
+    "Last 2 Weeks": 14,
+    "Last Month": 30,
+}
+
+
+def _retrieve_documents(search_query, num_sources, date_filter="Last Month"):
+    """Retrieve documents and measure time, with optional date-range filtering."""
     start = time.time()
-    docs_with_scores = vectorstore.similarity_search_with_score(search_query, k=num_sources)
+
+    chroma_filter = None
+    days_back = DATE_FILTER_DAYS.get(date_filter, 30)
+    if days_back < 30:  # "Last Month" = no extra filter (all ingested articles qualify)
+        cutoff_ts = int((datetime.now() - timedelta(days=days_back)).timestamp())
+        chroma_filter = {"published_timestamp": {"$gte": cutoff_ts}}
+
+    docs_with_scores = vectorstore.similarity_search_with_score(
+        search_query, k=num_sources, filter=chroma_filter
+    )
     retrieval_time = (time.time() - start) * 1000
     return docs_with_scores, retrieval_time
 
@@ -300,30 +316,70 @@ def _get_date_range(docs_with_scores):
 
 
 def _build_sentiment_context(sentiment_summary, sector_sentiments):
-    """Build sentiment context string for prompt."""
-    lines = ["\n\nSENTIMENT OVERVIEW:"]
-    lines.append(f"- {sentiment_summary['positive_count']} positive articles ({sentiment_summary['positive_pct']:.0f}%)")
-    lines.append(f"- {sentiment_summary['negative_count']} negative articles ({sentiment_summary['negative_pct']:.0f}%)")
-    lines.append(f"- {sentiment_summary['neutral_count']} neutral articles ({sentiment_summary['neutral_pct']:.0f}%)")
+    """Build an interpretive sentiment context string for the prompt."""
+    total = sentiment_summary['total']
+    pos_pct = sentiment_summary['positive_pct']
+    neg_pct = sentiment_summary['negative_pct']
 
+    if pos_pct >= 60:
+        tone = "broadly optimistic"
+    elif neg_pct >= 60:
+        tone = "broadly pessimistic"
+    elif neg_pct >= 40:
+        tone = "cautious with notable downside concerns"
+    elif pos_pct >= 40:
+        tone = "cautiously optimistic"
+    else:
+        tone = "mixed with no clear directional bias"
+
+    lines = [
+        "SENTIMENT DATA (FinBERT analysis of retrieved articles):",
+        f"- Overall tone: {tone}",
+        f"- Positive: {sentiment_summary['positive_count']}/{total} articles ({pos_pct:.0f}%)",
+        f"- Negative: {sentiment_summary['negative_count']}/{total} articles ({neg_pct:.0f}%)",
+        f"- Neutral:  {sentiment_summary['neutral_count']}/{total} articles ({neg_pct:.0f}%)",
+    ]
     return "\n".join(lines)
+
+
+def _build_context_with_attribution(docs_with_scores):
+    """Build context string with per-article source labels for citation."""
+    sections = []
+    for i, (doc, _) in enumerate(docs_with_scores, 1):
+        meta = doc.metadata
+        date_str = meta.get('published_date', '')[:10]
+        source = meta.get('source', 'Unknown')
+        sentiment = meta.get('sentiment_label', 'neutral').upper()
+        header = f"[Article {i} | {source} | {date_str} | Sentiment: {sentiment}]"
+        sections.append(f"{header}\n{doc.page_content}")
+    return "\n\n---\n\n".join(sections)
 
 
 def _build_prompt(question, context, sentiment_context):
     """Build the LLM prompt."""
-    return f"""You are a helpful financial news analyst. Use the following news article excerpts to answer the question.
-Consider the sentiment distribution when providing your analysis.
-If you cannot answer based on the provided context, say so clearly.
+    return f"""You are a senior financial news analyst with deep expertise in market dynamics, corporate performance, and macroeconomic trends.
+
 {sentiment_context}
-Context from news articles:
+
+NEWS ARTICLES:
 {context}
 
-Question: {question}
+QUESTION: {question}
 
-Provide a clear answer based on the news articles, acknowledging sentiment trends where relevant, while clearly answering the question."""
+INSTRUCTIONS:
+- Lead with a direct, substantive answer to the question — do not hedge unnecessarily
+- Synthesize findings across the articles; do not summarize each one in isolation
+- Reference specific sources, companies, data points, or events by name to back your claims
+- Interpret the sentiment data: explain what the tone distribution signals about market confidence or risk for this topic
+- Identify the key risks, opportunities, or diverging signals present in the coverage
+- If articles present conflicting views, analyze the tension and explain which signal appears stronger and why
+- If context is insufficient to fully answer, state clearly what is known and what is uncertain
+- Close with a concise forward-looking takeaway grounded in the evidence
+
+ANALYSIS:"""
 
 
-def answer_question(question):
+def answer_question(question, date_filter="Last Month"):
     """Process a question and return answer with detailed metrics."""
     if not question.strip():
         yield "", "", "", "", "", ""
@@ -332,14 +388,14 @@ def answer_question(question):
     try:
         start_time = time.time()
 
-        # Retrieval (hardcoded to 5 sources)
-        docs_with_scores, retrieval_time = _retrieve_documents(question, num_sources=5)
+        # Retrieval with optional date-range filter
+        docs_with_scores, retrieval_time = _retrieve_documents(question, num_sources=5, date_filter=date_filter)
 
         # Get sentiment summary for prompt context (not for display)
         sentiment_summary = get_overall_sentiment_summary(docs_with_scores)
 
-        # Build context
-        context = "\n\n---\n\n".join([doc.page_content for doc, score in docs_with_scores])
+        # Build context with source/date labels so the LLM can cite articles
+        context = _build_context_with_attribution(docs_with_scores)
         num_sources, source_names = count_unique_sources(docs_with_scores)
         doc_date_range = _get_date_range(docs_with_scores)
 
@@ -449,6 +505,13 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
                 lines=2
             )
 
+            date_filter_radio = gr.Radio(
+                choices=["Last Week", "Last 2 Weeks", "Last Month"],
+                value="Last Month",
+                label="Date Range",
+                info="Filter retrieved articles by publication date"
+            )
+
             with gr.Row():
                 submit_btn = gr.Button("Analyze", variant="primary", scale=2)
                 clear_btn = gr.Button("Clear", scale=1)
@@ -524,13 +587,13 @@ with gr.Blocks(title="Financial News RAG Analyst") as demo:
     # Connect functions
     submit_btn.click(
         fn=answer_question,
-        inputs=[question_input],
+        inputs=[question_input, date_filter_radio],
         outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
     )
 
     question_input.submit(
         fn=answer_question,
-        inputs=[question_input],
+        inputs=[question_input, date_filter_radio],
         outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
     )
 

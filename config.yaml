@@ -39,7 +39,7 @@ filtering:
   min_summary_length: 50
 
   # Time filters
-  max_article_age_days: 90
+  max_article_age_days: 30  # Collect up to 1 month of articles
 
   # Quality scoring weights
   recency_weight: 2  # Multiplier for days_old in scoring
@@ -60,8 +60,8 @@ filtering:
 # News Fetching Configuration
 news_fetching:
   target_article_count: 100
-  general_news_days_back: 7
-  company_news_days_back: 14
+  general_news_days_back: 30   # Fetch up to 1 month back
+  company_news_days_back: 30   # Fetch up to 1 month back
 
 # Sector Quotas (Target distribution)
 sector_quotas:

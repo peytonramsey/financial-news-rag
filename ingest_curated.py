@@ -465,12 +465,23 @@ def chunk_and_build_vectorstore(articles):
         full_text = f"{article['title']}\n\n{article['content']}"
         article_chunks = text_splitter.split_text(full_text)
 
+        # Derive Unix timestamp once per article for efficient date-range filtering
+        published_date_str = article.get("published_date", "")
+        published_timestamp = 0
+        if published_date_str:
+            try:
+                dt = datetime.fromisoformat(published_date_str.replace('Z', '+00:00'))
+                published_timestamp = int(dt.timestamp())
+            except Exception:
+                pass
+
         for i, chunk in enumerate(article_chunks):
             chunks.append(chunk)
             metadatas.append({
                 "title": article["title"],
                 "source": article["source"],
-                "published_date": article.get("published_date", ""),
+                "published_date": published_date_str,
+                "published_timestamp": published_timestamp,  # int; enables fast $gte/$lte filtering
                 "url": article["url"],
                 "chunk_index": i,
                 "sentiment_label": article.get("sentiment_label", "neutral"),

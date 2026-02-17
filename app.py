@@ -129,13 +129,30 @@ def get_index_stats():
         num_articles = len(articles)
         sources = set(a.get("source", "Unknown") for a in articles)
 
-        # Get date range
-        dates = [a.get("published_date", "")[:10] for a in articles if a.get("published_date")]
-        dates = sorted([d for d in dates if d])
-        date_range = f"{format_date(dates[0])} to {format_date(dates[-1])}" if dates else "Unknown"
+        # Get date range directly from vectorstore metadata (reflects what is actually indexed)
+        date_range = "Unknown"
+        try:
+            result = vectorstore._collection.get(include=["metadatas"])
+            timestamps = [
+                m.get("published_timestamp")
+                for m in result["metadatas"]
+                if m.get("published_timestamp")
+            ]
+            if timestamps:
+                min_date = datetime.fromtimestamp(min(timestamps)).strftime('%m/%d/%Y')
+                max_date = datetime.fromtimestamp(max(timestamps)).strftime('%m/%d/%Y')
+                date_range = f"{min_date} to {max_date}"
+        except Exception:
+            # Fallback to JSON file dates
+            dates = sorted([a.get("published_date", "")[:10] for a in articles if a.get("published_date")])
+            if dates:
+                date_range = f"{format_date(dates[0])} to {format_date(dates[-1])}"
 
-        # Estimate chunks (rough: articles * avg chunks per article)
-        est_chunks = num_articles * 2  # Rough estimate
+        # Get actual chunk count from vectorstore
+        try:
+            est_chunks = vectorstore._collection.count()
+        except Exception:
+            est_chunks = num_articles * 2  # Rough estimate
 
         return {
             "articles": num_articles,
@@ -290,14 +307,12 @@ DATE_FILTER_DAYS = {
 
 
 def _retrieve_documents(search_query, num_sources, date_filter="Last Month"):
-    """Retrieve documents and measure time, with optional date-range filtering."""
+    """Retrieve documents and measure time, with date-range filtering applied for every option."""
     start = time.time()
 
-    chroma_filter = None
     days_back = DATE_FILTER_DAYS.get(date_filter, 30)
-    if days_back < 30:  # "Last Month" = no extra filter (all ingested articles qualify)
-        cutoff_ts = int((datetime.now() - timedelta(days=days_back)).timestamp())
-        chroma_filter = {"published_timestamp": {"$gte": cutoff_ts}}
+    cutoff_ts = int((datetime.now() - timedelta(days=days_back)).timestamp())
+    chroma_filter = {"published_timestamp": {"$gte": cutoff_ts}}
 
     docs_with_scores = vectorstore.similarity_search_with_score(
         search_query, k=num_sources, filter=chroma_filter

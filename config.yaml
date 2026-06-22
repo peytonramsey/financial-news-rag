@@ -3,7 +3,7 @@
 # Model Configuration
 models:
   # LLM Models
-  huggingface_model: "meta-llama/Llama-3.1-8B-Instruct"
+  huggingface_model: "meta-llama/Llama-3.1-70B-Instruct"
   ollama_model: "phi3:mini"
 
   # Embedding Model
@@ -14,7 +14,7 @@ models:
   sentiment_model: "ProsusAI/finbert"
 
   # LLM Generation Settings
-  max_tokens: 500
+  max_tokens: 800
   max_length: 512
 
 # File Paths

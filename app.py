@@ -23,10 +23,9 @@ if USE_HF_INFERENCE:
     from huggingface_hub import InferenceClient
     # New HuggingFace API (Feb 2025) - uses provider routing
     hf_client = InferenceClient(
-        provider="sambanova",  # SambaNova provider for LLMs
         api_key=os.getenv("HF_TOKEN")
     )
-    LLM_BACKEND = "HuggingFace Inference API (SambaNova)"
+    LLM_BACKEND = "HuggingFace Serverless Inference"
 else:
     import ollama
     LLM_BACKEND = "Ollama (local)"

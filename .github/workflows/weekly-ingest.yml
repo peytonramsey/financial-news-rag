@@ -32,5 +32,5 @@ jobs:
           git add data/
           git diff --staged --quiet && echo "No new articles to commit" || (
             git commit -m "Weekly article refresh $(date -u +%Y-%m-%d)" &&
-            git push https://user:${{ secrets.HF_TOKEN }}@huggingface.co/spaces/peytonramsey/financial-news-analyst-rag main
+            git push --force https://user:${{ secrets.HF_TOKEN }}@huggingface.co/spaces/peytonramsey/financial-news-analyst-rag main
           )

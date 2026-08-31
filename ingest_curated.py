@@ -2,16 +2,21 @@
 
 import json
 import os
+import re
 import requests
 from datetime import datetime, timedelta
+# pyrefly: ignore [missing-import]
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+# pyrefly: ignore [missing-import]
 from langchain_community.vectorstores import Chroma
+# pyrefly: ignore [missing-import]
 from langchain_community.embeddings import HuggingFaceEmbeddings
 import shutil
 from sentiment_scorer import SentimentScorer
 from sector_classifier import SectorClassifier
 from difflib import SequenceMatcher
 from collections import Counter
+# pyrefly: ignore [missing-import]
 from dotenv import load_dotenv
 from config_loader import get_config
 
@@ -22,8 +27,6 @@ config = get_config()
 # Configuration
 
 FINNHUB_API_KEY = os.getenv("FINNHUB_API_KEY")
-if not FINNHUB_API_KEY:
-    raise ValueError("FINNHUB_API_KEY not found in environment variables. Please check your .env file.")
 FINNHUB_BASE_URL = config.get('api', 'finnhub_base_url')
 
 OUTPUT_ARTICLES_FILE = config.get('paths', 'articles_file')
@@ -144,9 +147,11 @@ def is_relevant_article(article):
     """Check if article covers priority topics or entities."""
     text = (article.get('title', '') + ' ' + article.get('content', '')).lower()
 
-    # Check for priority tickers
+    # Check for priority tickers. Word-boundary match: several priority
+    # tickers are 1-2 letters (e.g. "C", "V", "MA") and would otherwise match
+    # inside ordinary words like "contest" or "small".
     for ticker_list in PRIORITY_TICKERS.values():
-        if any(ticker.lower() in text for ticker in ticker_list):
+        if any(re.search(rf'\b{re.escape(ticker.lower())}\b', text) for ticker in ticker_list):
             return True
 
     # Check for priority topics
@@ -446,16 +451,15 @@ def enrich_articles(articles):
     return enriched
 
 
-def chunk_and_build_vectorstore(articles):
-    """Chunk articles and build vectorstore."""
-    print("\n" + "=" * 50)
-    print("Building vectorstore")
-    print("=" * 50)
+def build_chunks_and_metadata(articles, chunk_size=None, chunk_overlap=None):
+    """Split articles into chunks and build the parallel metadata list.
 
-    # Chunk articles
+    Pure function (no I/O, no model calls) so it can be unit tested without
+    an embedding model or a running vectorstore.
+    """
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=CHUNK_SIZE,
-        chunk_overlap=CHUNK_OVERLAP
+        chunk_size=chunk_size or CHUNK_SIZE,
+        chunk_overlap=chunk_overlap or CHUNK_OVERLAP
     )
 
     chunks = []
@@ -492,6 +496,16 @@ def chunk_and_build_vectorstore(articles):
                 "sector": article.get("sector", "General Market")
             })
 
+    return chunks, metadatas
+
+
+def chunk_and_build_vectorstore(articles):
+    """Chunk articles and build vectorstore."""
+    print("\n" + "=" * 50)
+    print("Building vectorstore")
+    print("=" * 50)
+
+    chunks, metadatas = build_chunks_and_metadata(articles)
     print(f"Created {len(chunks)} chunks from {len(articles)} articles")
 
     # Rebuild vectorstore
@@ -514,6 +528,9 @@ def chunk_and_build_vectorstore(articles):
 # Main
 
 def main():
+    if not FINNHUB_API_KEY:
+        raise ValueError("FINNHUB_API_KEY not found in environment variables. Please check your .env file.")
+
     print("=" * 60)
     print("Curated news ingestion")
     print(f"Target: {TARGET_ARTICLE_COUNT} high-quality articles")

@@ -1,14 +1,23 @@
 # Gradio interface for Financial News RAG System
 
+# pyrefly: ignore [missing-import]
 import gradio as gr
+# pyrefly: ignore [missing-import]
 from gradio.themes.utils import colors, fonts, sizes
+# pyrefly: ignore [missing-import]
 from langchain_community.vectorstores import Chroma
+# pyrefly: ignore [missing-import]
 from langchain_community.embeddings import HuggingFaceEmbeddings
 import time
+# pyrefly: ignore [missing-import]
 import json
+# pyrefly: ignore [missing-import]
 import os
+# pyrefly: ignore [missing-import]
 from collections import Counter, defaultdict
+# pyrefly: ignore [missing-import]
 from datetime import datetime, timedelta
+# pyrefly: ignore [missing-import]
 from config_loader import get_config
 
 # Load configuration
@@ -20,6 +29,7 @@ USE_HF_INFERENCE = os.getenv("USE_HF_INFERENCE", "true").lower() == "true"
 HF_MODEL = config.get('models', 'huggingface_model')
 
 if USE_HF_INFERENCE:
+    # pyrefly: ignore [missing-import]
     from huggingface_hub import InferenceClient
     # New HuggingFace API (Feb 2025) - uses provider routing
     hf_client = InferenceClient(
@@ -27,6 +37,7 @@ if USE_HF_INFERENCE:
     )
     LLM_BACKEND = "HuggingFace Serverless Inference"
 else:
+    # pyrefly: ignore [missing-import]
     import ollama
     LLM_BACKEND = "Ollama (local)"
 
@@ -51,6 +62,10 @@ fintech_theme = gr.themes.Soft(
 # Configuration
 VECTORSTORE_DIR = config.get('paths', 'vectorstore_dir')
 OLLAMA_MODEL = config.get('models', 'ollama_model')
+
+# Populated by main() at startup; left as None so importing this module
+# (e.g. for tests) doesn't require loading the vector store.
+vectorstore = None
 
 
 def format_date(date_str):
@@ -305,7 +320,7 @@ DATE_FILTER_DAYS = {
 }
 
 
-def _retrieve_documents(search_query, num_sources, date_filter="Last Month"):
+def _retrieve_documents(vectorstore, search_query, num_sources, date_filter="Last Month"):
     """Retrieve documents and measure time, with date-range filtering applied for every option."""
     start = time.time()
 
@@ -381,7 +396,7 @@ NEWS ARTICLES:
 QUESTION: {question}
 
 INSTRUCTIONS:
-- Lead with a direct, substantive answer to the question — do not hedge unnecessarily
+- Lead with a direct, substantive answer to the question; do not hedge unnecessarily
 - Synthesize findings across the articles; do not summarize each one in isolation
 - Reference specific sources, companies, data points, or events by name to back your claims
 - Interpret the sentiment data: explain what the tone distribution signals about market confidence or risk for this topic
@@ -403,7 +418,7 @@ def answer_question(question, date_filter="Last Month"):
         start_time = time.time()
 
         # Retrieval with optional date-range filter
-        docs_with_scores, retrieval_time = _retrieve_documents(question, num_sources=5, date_filter=date_filter)
+        docs_with_scores, retrieval_time = _retrieve_documents(vectorstore, question, num_sources=5, date_filter=date_filter)
 
         # Get sentiment summary for prompt context (not for display)
         sentiment_summary = get_overall_sentiment_summary(docs_with_scores)
@@ -448,15 +463,6 @@ def clear_outputs():
     return "", "", "", "", "", "", ""
 
 
-# Initialize vectorstore
-print("Loading vector store...")
-vectorstore = load_vectorstore()
-stats = get_index_stats()
-overall_sentiment = get_overall_sentiment_stats()
-print("Ready!")
-print(f"LLM Backend: {LLM_BACKEND}")
-
-
 # Custom CSS
 custom_css = """
 .gradio-container {
@@ -479,143 +485,164 @@ custom_css = """
 }
 """
 
-# Create Gradio Blocks interface
-with gr.Blocks(title="Financial News RAG Analyst") as demo:
+def build_demo(stats, overall_sentiment):
+    """Construct the Gradio Blocks UI.
 
-    # Hero Section
-    llm_name = "Llama-3.1-8B-Instruct" if USE_HF_INFERENCE else "Phi-3 Mini"
-    gr.Markdown(f"""
-    # Financial News RAG Analyst
+    Kept separate from module import time so `app.py` can be imported (e.g. by
+    tests) without loading the vector store or building the interface.
+    """
+    with gr.Blocks(title="Financial News RAG Analyst") as demo:
 
-    Ask questions about recent market news and get AI-powered analysis with sentiment insights.
-    """)
-
-    # Compact Dashboard - inline format
-    total_articles = sum(s['total'] for s in overall_sentiment.values())
-    total_positive = sum(s['positive'] for s in overall_sentiment.values())
-    total_negative = sum(s['negative'] for s in overall_sentiment.values())
-    total_neutral = sum(s['neutral'] for s in overall_sentiment.values())
-
-    pos_pct = (total_positive / total_articles * 100) if total_articles > 0 else 0
-    neg_pct = (total_negative / total_articles * 100) if total_articles > 0 else 0
-    neu_pct = (total_neutral / total_articles * 100) if total_articles > 0 else 0
-
-    gr.Markdown(f"""
-    **Data:** {stats['articles']} articles · {stats['sources']} sources · {len(overall_sentiment)} sectors · {stats['date_range']}
-    
-    **Sentiment:** {pos_pct:.0f}% Positive, {neu_pct:.0f}% Neutral, {neg_pct:.0f}% Negative
-
-    **Models:** {llm_name} via SambaNova, FinBERT sentiment, MiniLM embeddings
-    """)
-
-    gr.Markdown("---")
-
-    # Main Query Interface
-    with gr.Row():
-        with gr.Column(scale=2):
-            question_input = gr.Textbox(
-                label="Ask about recent financial news",
-                placeholder="e.g., What are the main risks to tech stocks this week?",
-                lines=2
-            )
-
-            date_filter_radio = gr.Radio(
-                choices=["Last Week", "Last 2 Weeks", "Last Month"],
-                value="Last Month",
-                label="Date Range",
-                info="Filter retrieved articles by publication date"
-            )
-
-            with gr.Row():
-                submit_btn = gr.Button("Analyze", variant="primary", scale=2)
-                clear_btn = gr.Button("Clear", scale=1)
-
-            # Example questions
-            gr.Markdown("### Example Questions")
-            gr.Examples(
-                examples=[
-                    ["What are the main risks to tech stocks?"],
-                    ["What is the Federal Reserve doing about inflation?"],
-                    ["How is the healthcare sector performing?"],
-                    ["What's the sentiment on energy and oil stocks?"],
-                    ["Are consumers spending more or cutting back?"],
-                    ["Which sectors show the most positive sentiment?"],
-                ],
-                inputs=question_input,
-            )
-
-        # Results Section
-        with gr.Column(scale=3):
-            answer_output = gr.Textbox(
-                label="Analysis",
-                lines=10,
-                interactive=False,
-                elem_id="analysis-output"
-            )
-
-            # Query metrics
-            with gr.Row():
-                latency_display = gr.Textbox(label="Response Time", interactive=False, scale=1, max_lines=2, elem_id="metric-latency")
-                sources_count = gr.Textbox(label="Sources Used", interactive=False, scale=1, max_lines=2, elem_id="metric-sources")
-                date_range_display = gr.Textbox(label="Date Range", interactive=False, scale=1, max_lines=3, elem_id="metric-daterange")
-
-            # Source breakdown
-            with gr.Accordion("Source Details & Citations", open=True):
-                sources_output = gr.HTML()
-
-            # Retrieved context
-            with gr.Accordion("Retrieved Context (What the AI Saw)", open=False):
-                context_display = gr.Textbox(
-                    label="Raw chunks used for answer generation",
-                    lines=10,
-                    interactive=False,
-                    elem_id="context-output"
-                )
-
-    gr.Markdown("---")
-
-    # Technical Details Footer
-    with gr.Accordion("Technical Architecture", open=False):
+        # Hero Section
+        llm_name = HF_MODEL.split("/")[-1] if USE_HF_INFERENCE else OLLAMA_MODEL
         gr.Markdown(f"""
-        ### RAG Pipeline
-        1. **Ingestion:** Finnhub API → 50+ curated articles with smart filtering and quality scoring
-        2. **Sentiment Analysis:** FinBERT classification (positive/negative/neutral) per article
-        3. **Sector Classification:** Ticker + keyword-based categorization
-        4. **Chunking:** RecursiveCharacterTextSplitter (1000 chars, 100 overlap)
-        5. **Embedding:** sentence-transformers/all-MiniLM-L6-v2 (384 dims)
-        6. **Storage:** ChromaDB with cosine similarity search + sentiment metadata
-        7. **Retrieval:** Top-K semantic search (configurable K)
-        8. **Synthesis:** {LLM_BACKEND} with sentiment-aware context
-        9. **Post-processing:** Source attribution + relevance scoring + individual sentiment labels
+        # Financial News RAG Analyst
 
-        ### Infrastructure
-        - **LLM Backend:** {LLM_BACKEND}
-        - **Vector DB:** ChromaDB (persistent storage)
-        - **UI Framework:** Gradio
-
-        ### Deployment Modes
-        - **Local:** Set `USE_HF_INFERENCE=false` → uses Ollama
-        - **HuggingFace Spaces:** Set `USE_HF_INFERENCE=true` → uses HF Inference API
+        Ask questions about recent market news and get AI-powered analysis with sentiment insights.
         """)
 
-    # Connect functions
-    submit_btn.click(
-        fn=answer_question,
-        inputs=[question_input, date_filter_radio],
-        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
-    )
+        # Compact Dashboard - inline format
+        total_articles = sum(s['total'] for s in overall_sentiment.values())
+        total_positive = sum(s['positive'] for s in overall_sentiment.values())
+        total_negative = sum(s['negative'] for s in overall_sentiment.values())
+        total_neutral = sum(s['neutral'] for s in overall_sentiment.values())
 
-    question_input.submit(
-        fn=answer_question,
-        inputs=[question_input, date_filter_radio],
-        outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
-    )
+        pos_pct = (total_positive / total_articles * 100) if total_articles > 0 else 0
+        neg_pct = (total_negative / total_articles * 100) if total_articles > 0 else 0
+        neu_pct = (total_neutral / total_articles * 100) if total_articles > 0 else 0
 
-    clear_btn.click(
-        fn=clear_outputs,
-        outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
-    )
+        gr.Markdown(f"""
+        **Data:** {stats['articles']} articles · {stats['sources']} sources · {len(overall_sentiment)} sectors · {stats['date_range']}
+
+        **Sentiment:** {pos_pct:.0f}% Positive, {neu_pct:.0f}% Neutral, {neg_pct:.0f}% Negative
+
+        **Models:** {llm_name} via {LLM_BACKEND}, FinBERT sentiment, MiniLM embeddings
+        """)
+
+        gr.Markdown("---")
+
+        # Main Query Interface
+        with gr.Row():
+            with gr.Column(scale=2):
+                question_input = gr.Textbox(
+                    label="Ask about recent financial news",
+                    placeholder="e.g., What are the main risks to tech stocks this week?",
+                    lines=2
+                )
+
+                date_filter_radio = gr.Radio(
+                    choices=["Last Week", "Last 2 Weeks", "Last Month"],
+                    value="Last Month",
+                    label="Date Range",
+                    info="Filter retrieved articles by publication date"
+                )
+
+                with gr.Row():
+                    submit_btn = gr.Button("Analyze", variant="primary", scale=2)
+                    clear_btn = gr.Button("Clear", scale=1)
+
+                # Example questions
+                gr.Markdown("### Example Questions")
+                gr.Examples(
+                    examples=[
+                        ["What are the main risks to tech stocks?"],
+                        ["What is the Federal Reserve doing about inflation?"],
+                        ["How is the healthcare sector performing?"],
+                        ["What's the sentiment on energy and oil stocks?"],
+                        ["Are consumers spending more or cutting back?"],
+                        ["Which sectors show the most positive sentiment?"],
+                    ],
+                    inputs=question_input,
+                )
+
+            # Results Section
+            with gr.Column(scale=3):
+                answer_output = gr.Textbox(
+                    label="Analysis",
+                    lines=10,
+                    interactive=False,
+                    elem_id="analysis-output"
+                )
+
+                # Query metrics
+                with gr.Row():
+                    latency_display = gr.Textbox(label="Response Time", interactive=False, scale=1, max_lines=2, elem_id="metric-latency")
+                    sources_count = gr.Textbox(label="Sources Used", interactive=False, scale=1, max_lines=2, elem_id="metric-sources")
+                    date_range_display = gr.Textbox(label="Date Range", interactive=False, scale=1, max_lines=3, elem_id="metric-daterange")
+
+                # Source breakdown
+                with gr.Accordion("Source Details & Citations", open=True):
+                    sources_output = gr.HTML()
+
+                # Retrieved context
+                with gr.Accordion("Retrieved Context (What the AI Saw)", open=False):
+                    context_display = gr.Textbox(
+                        label="Raw chunks used for answer generation",
+                        lines=10,
+                        interactive=False,
+                        elem_id="context-output"
+                    )
+
+        gr.Markdown("---")
+
+        # Technical Details Footer
+        with gr.Accordion("Technical Architecture", open=False):
+            gr.Markdown(f"""
+            ### RAG Pipeline
+            1. **Ingestion:** Finnhub API → curated articles with smart filtering and quality scoring
+            2. **Sentiment Analysis:** FinBERT classification (positive/negative/neutral) per article
+            3. **Sector Classification:** Ticker + keyword-based categorization
+            4. **Chunking:** RecursiveCharacterTextSplitter (1000 chars, 100 overlap)
+            5. **Embedding:** sentence-transformers/all-MiniLM-L6-v2 (384 dims)
+            6. **Storage:** ChromaDB with cosine similarity search + sentiment metadata
+            7. **Retrieval:** Top-K semantic search (configurable K)
+            8. **Synthesis:** {LLM_BACKEND} with sentiment-aware context
+            9. **Post-processing:** Source attribution + relevance scoring + individual sentiment labels
+
+            ### Infrastructure
+            - **LLM Backend:** {LLM_BACKEND}
+            - **Vector DB:** ChromaDB (persistent storage)
+            - **UI Framework:** Gradio
+
+            ### Deployment Modes
+            - **Local:** Set `USE_HF_INFERENCE=false` → uses Ollama
+            - **HuggingFace Spaces:** Set `USE_HF_INFERENCE=true` → uses HF Inference API
+            """)
+
+        # Connect functions
+        submit_btn.click(
+            fn=answer_question,
+            inputs=[question_input, date_filter_radio],
+            outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
+        )
+
+        question_input.submit(
+            fn=answer_question,
+            inputs=[question_input, date_filter_radio],
+            outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
+        )
+
+        clear_btn.click(
+            fn=clear_outputs,
+            outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
+        )
+
+    return demo
+
+
+def main():
+    global vectorstore
+
+    print("Loading vector store...")
+    vectorstore = load_vectorstore()
+    stats = get_index_stats()
+    overall_sentiment = get_overall_sentiment_stats()
+    print("Ready!")
+    print(f"LLM Backend: {LLM_BACKEND}")
+
+    demo = build_demo(stats, overall_sentiment)
+    demo.launch(debug=True, theme=fintech_theme, css=custom_css)
 
 
 if __name__ == "__main__":
-    demo.launch(debug=True, theme=fintech_theme, css=custom_css)
+    main()

@@ -1,0 +1,14 @@
+.git/
+.github/
+tests/
+__pycache__/
+*.pyc
+.pytest_cache/
+.gradio/
+venv/
+.env
+INTERVIEW_BRIEF*
+MITRE_ROLE_MAPPING.md
+README.md
+requirements-dev.txt
+pytest.ini

@@ -70,10 +70,6 @@ Useful for offline development.
 | Ingestion scheduling | GitHub Actions (`.github/workflows/weekly-ingest.yml`) |
 | Deployment | Docker container on Hugging Face Spaces |
 
-Everything above is actually wired up in the code. Nothing here is aspirational. In
-particular, there's no LangGraph or agentic orchestration in this project; LangChain is used
-only for its text splitter and vector-store/embedding wrapper classes.
-
 ## Run it locally
 
 ```bash

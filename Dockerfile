@@ -14,6 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY app.py .
+COPY graph.py .
+COPY query_clarity.py .
 COPY config_loader.py .
 COPY config.yaml .
 COPY sentiment_scorer.py .

@@ -34,23 +34,48 @@ a Gradio front end, containerized and deployed to Hugging Face Spaces.
 6. Persist chunks + metadata (source, URL, publish timestamp, sentiment, sector) into a
    **ChromaDB** collection on disk (`data/vectorstore/`).
 
-**Retrieval + generation (`app.py`, on every query)**
+**Retrieval + generation (`app.py` + `graph.py`, on every query)**
+
+Retrieval, adaptive retry, sentiment summarization, and prompt assembly are orchestrated by
+a **LangGraph** `StateGraph` (`graph.py`); `app.py` streams the actual LLM tokens once the
+graph hands back a finished prompt.
+
 1. A user question comes in through the Gradio UI along with a date-range filter (last
-   week / 2 weeks / month).
-2. The question is embedded and run against ChromaDB (`similarity_search_with_score`) with
-   a metadata filter on `published_timestamp`, returning the top-k (5) most similar chunks.
-3. Sentiment across the retrieved set is aggregated into a short interpretive summary
+   week / 2 weeks / month), and is attached to that browser session's LangGraph thread.
+   **Clarity gate** (`query_clarity.py`): before anything else runs, the question is
+   scored 0-100 for clarity with plain-Python heuristics (does it name a company, sector, or
+   topic; is it actually asking something; does it have enough substance; is it filler or
+   gibberish). Below the threshold (`query_clarity.min_score`, default 80) the app replies
+   with a one-sentence clarification request and skips retrieval and the LLM entirely, so
+   vague input like "stocks?" costs zero tokens. Short follow-ups ("what about energy?")
+   get extra credit once the conversation has an answered turn. The UI says so up front:
+   clarity is key.
+2. **Query contextualization**: if the conversation has prior turns, the question is
+   rewritten into a standalone search query using recent chat history (e.g. "what about
+   their earnings?" → "What are Apple's recent earnings?"); first turns skip this at no
+   extra cost.
+3. **Retrieval**: the (possibly rewritten) query is embedded and run against ChromaDB
+   (`similarity_search_with_score`) with a metadata filter on `published_timestamp`,
+   returning the top-k (5, configurable) most similar chunks.
+4. **Adaptive retry**: if the best match is weak, the graph widens the date filter to the
+   next tier (Last Week → Last 2 Weeks → Last Month) and retries retrieval once, instead of
+   silently answering off thin evidence. A question already scoped to "Last Month" is never
+   second-guessed.
+5. Sentiment across the retrieved set is aggregated into a short interpretive summary
    (e.g. "broadly optimistic", "mixed with no clear directional bias").
-4. The retrieved chunks are assembled into a context block where every chunk is prefixed
+6. The retrieved chunks are assembled into a context block where every chunk is prefixed
    with an attribution header (`[Article N | Source | Date | Sentiment]`) so the model can
    cite what it used.
-5. A prompt combining the sentiment summary, attributed context, and the question is sent to
-   an instruction-tuned Llama 3.1 model (`meta-llama/Llama-3.1-70B-Instruct` by default, see
-   `config.yaml`) via the Hugging Face serverless Inference API, and streamed back
-   token-by-token.
-6. The UI renders the answer alongside the actual source cards (outlet, date, sentiment
-   badge, relevance score, link to the original article) and the raw retrieved context, so
-   every claim in the answer can be checked against what the model actually saw.
+7. A prompt combining the sentiment summary, attributed context, and the user's literal
+   question is sent to an instruction-tuned Llama 3.1 model
+   (`meta-llama/Llama-3.1-70B-Instruct` by default, see `config.yaml`) via the Hugging Face
+   serverless Inference API, and streamed back token-by-token. The finished answer is then
+   written back into the LangGraph thread so later follow-ups can reference it.
+8. The UI renders the answer in a running chat transcript alongside the actual source cards
+   (outlet, date, sentiment badge, relevance score, link to the original article) and the raw
+   retrieved context, so every claim in the answer can be checked against what the model
+   actually saw. A "New Conversation" button starts a fresh thread when you want to change
+   topics.
 
 Swapping `USE_HF_INFERENCE=false` runs the same pipeline against a local
 [Ollama](https://ollama.com) model (`phi3:mini` by default) instead of the HF Inference API.
@@ -62,6 +87,7 @@ Useful for offline development.
 |---|---|
 | News source | [Finnhub](https://finnhub.io) API |
 | Chunking / vector store wrappers | LangChain (`langchain-text-splitters`, `langchain-community`) |
+| Orchestration | LangGraph (`StateGraph`, conditional edges, `MemorySaver` checkpointing) — see `graph.py` |
 | Vector database | ChromaDB (persistent, on-disk) |
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` |
 | Sentiment | FinBERT (`ProsusAI/finbert`, via `transformers`) |
@@ -70,6 +96,11 @@ Useful for offline development.
 | Ingestion scheduling | GitHub Actions (`.github/workflows/weekly-ingest.yml`) |
 | Deployment | Docker container on Hugging Face Spaces |
 
+<<<<<<< HEAD
+=======
+Everything above is actually wired up in the code. Nothing here is aspirational.
+
+>>>>>>> e470ab9 (add LangGraph orchestration and rule-based query clarity gate)
 ## Run it locally
 
 ```bash
@@ -120,11 +151,16 @@ without a manual deploy step.
 ingest_curated.py    → Fetch, filter, enrich, chunk, and index articles into ChromaDB
 sentiment_scorer.py  → FinBERT sentiment scoring
 sector_classifier.py → Ticker/keyword-based sector classification
-app.py                → Gradio UI + retrieval + prompt assembly + generation
+query_clarity.py      → Rule-based query clarity scoring (no LLM); gates vague questions
+graph.py              → LangGraph orchestration: contextualize → retrieve → grade/retry →
+                         summarize sentiment → build prompt
+app.py                → Gradio UI + LLM streaming (invokes graph.py for everything upstream
+                         of the final prompt)
 config_loader.py      → Thin YAML config accessor
 config.yaml            → All tunables (models, filtering thresholds, sector quotas, etc.)
 Dockerfile             → Production container definition (used by HF Spaces)
-tests/                 → Unit tests for ingestion, retrieval, and answer grounding
+tests/                 → Unit tests for ingestion, retrieval, graph orchestration, query clarity,
+                         and answer grounding
 ```
 
 ## Testing

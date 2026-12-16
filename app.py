@@ -8,17 +8,23 @@ from gradio.themes.utils import colors, fonts, sizes
 from langchain_community.vectorstores import Chroma
 # pyrefly: ignore [missing-import]
 from langchain_community.embeddings import HuggingFaceEmbeddings
+# pyrefly: ignore [missing-import]
+from langchain_core.messages import HumanMessage, AIMessage
 import time
 # pyrefly: ignore [missing-import]
 import json
 # pyrefly: ignore [missing-import]
 import os
 # pyrefly: ignore [missing-import]
+import uuid
+# pyrefly: ignore [missing-import]
 from collections import Counter, defaultdict
 # pyrefly: ignore [missing-import]
 from datetime import datetime, timedelta
 # pyrefly: ignore [missing-import]
 from config_loader import get_config
+import graph
+from query_clarity import score_query_clarity
 
 # Load configuration
 config = get_config()
@@ -66,6 +72,7 @@ OLLAMA_MODEL = config.get('models', 'ollama_model')
 # Populated by main() at startup; left as None so importing this module
 # (e.g. for tests) doesn't require loading the vector store.
 vectorstore = None
+rag_graph = None
 
 
 def format_date(date_str):
@@ -99,12 +106,16 @@ def _ollama_stream_generator(messages, model):
         yield {"content": chunk["message"]["content"]}
 
 
-def llm_generate(prompt, stream=False):
-    """Unified LLM interface for Ollama or HuggingFace."""
+def llm_generate(prompt, stream=False, max_tokens=None):
+    """Unified LLM interface for Ollama or HuggingFace.
+
+    max_tokens defaults to config's models.max_tokens; pass an override for
+    calls that don't need the full analysis budget (e.g. query rewriting).
+    """
     messages = [{"role": "user", "content": prompt}]
 
     if USE_HF_INFERENCE:
-        max_tokens = config.get('models', 'max_tokens')
+        max_tokens = max_tokens if max_tokens is not None else config.get('models', 'max_tokens')
         if stream:
             return _hf_stream_generator(messages, max_tokens)
         response = hf_client.chat_completion(
@@ -235,6 +246,12 @@ def count_unique_sources(docs):
 # Sentiment analysis functions removed - sentiment shown on individual article cards
 
 
+def score_to_similarity(score):
+    """Convert a Chroma distance score (lower = more similar) to a 0-100 similarity percentage."""
+    divisor = config.get('rag', 'similarity_distance_divisor')
+    return max(0, (1 - score / divisor)) * 100
+
+
 def format_sources_with_sentiment(docs_with_scores):
     """Format source documents with sentiment for HTML display."""
     sources = []
@@ -249,8 +266,7 @@ def format_sources_with_sentiment(docs_with_scores):
         seen.add(url)
 
         # Convert distance to similarity percentage
-        divisor = config.get('rag', 'similarity_distance_divisor')
-        similarity = max(0, (1 - score / divisor)) * 100
+        similarity = score_to_similarity(score)
 
         # Get sentiment data
         sentiment_label = meta.get('sentiment_label', 'neutral')
@@ -408,59 +424,125 @@ INSTRUCTIONS:
 ANALYSIS:"""
 
 
-def answer_question(question, date_filter="Last Month"):
-    """Process a question and return answer with detailed metrics."""
+def _build_contextualize_prompt(question, history_text):
+    """Build a prompt asking the LLM to rewrite a follow-up question into a
+    standalone search query, given recent conversation history."""
+    return f"""Given the conversation history and a follow-up question, rewrite the \
+follow-up question as a standalone question that captures all context needed for \
+document search. Do not answer the question, only rewrite it. If the follow-up is \
+already standalone, return it unchanged.
+
+CONVERSATION HISTORY:
+{history_text}
+
+FOLLOW-UP QUESTION: {question}
+
+STANDALONE QUESTION:"""
+
+
+def answer_question(question, date_filter, thread_id, history):
+    """Process a question through the LangGraph RAG pipeline and stream the
+    answer into the chat history, along with detailed metrics.
+
+    The graph (graph.rag_graph) owns retrieval, adaptive date-widening
+    retries, sentiment summarization, and prompt assembly; the checkpointer
+    (keyed by thread_id) gives it access to prior turns for follow-up query
+    contextualization. Token streaming stays here since the app's LLM
+    backends aren't LangChain chat models.
+    """
     if not question.strip():
-        yield "", "", "", "", "", ""
+        yield history, "", "", "", "", ""
         return
+
+    graph_config = {"configurable": {"thread_id": thread_id}}
+
+    # Clarity gate: pure-Python heuristics, so a vague question costs no
+    # retrieval, no contextualize rewrite, and no LLM tokens.
+    if config.get('query_clarity', 'enabled', default=True):
+        clarity = score_query_clarity(question, has_history=_has_answered_turns(graph_config))
+        if not clarity.is_clear:
+            history = history + [
+                {"role": "user", "content": question},
+                {"role": "assistant", "content": clarity.clarification},
+            ]
+            skipped = f"Not run (clarity {clarity.score}% < {clarity.threshold}%)"
+            yield history, "", skipped, "", "", ""
+            return
+
+    history = history + [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": ""},
+    ]
 
     try:
         start_time = time.time()
 
-        # Retrieval with optional date-range filter
-        docs_with_scores, retrieval_time = _retrieve_documents(vectorstore, question, num_sources=5, date_filter=date_filter)
+        graph_state = rag_graph.invoke(
+            {
+                "question": question,
+                "date_filter": date_filter,
+                "messages": [HumanMessage(content=question)],
+                "retry_count": 0,
+            },
+            graph_config,
+        )
+        docs_with_scores = graph_state["docs_with_scores"]
+        prompt = graph_state["prompt"]
 
-        # Get sentiment summary for prompt context (not for display)
-        sentiment_summary = get_overall_sentiment_summary(docs_with_scores)
+        history[-1]["content"] = "Analyzing..."
+        yield history, "", "", "", "", ""
 
-        # Build context with source/date labels so the LLM can cite articles
-        context = _build_context_with_attribution(docs_with_scores)
-        num_sources, source_names = count_unique_sources(docs_with_scores)
-        doc_date_range = _get_date_range(docs_with_scores)
-
-        # Build prompt with sentiment context
-        sentiment_context = _build_sentiment_context(sentiment_summary, None)
-        prompt = _build_prompt(question, context, sentiment_context)
-
-        # LLM generation
-        yield "Analyzing...", "", "", "", "", ""
-        llm_start = time.time()
         answer = ""
         for chunk in llm_generate(prompt, stream=True):
             answer += chunk["content"]
-            yield answer, "", "", "", "", ""
+            history[-1]["content"] = answer
+            yield history, "", "", "", "", ""
+
+        # Persist the assistant turn so future follow-ups can contextualize against it
+        rag_graph.update_state(graph_config, {"messages": [AIMessage(content=answer)]})
 
         # Metrics
-        llm_time = (time.time() - llm_start) * 1000
         total_time = (time.time() - start_time) * 1000
+        num_sources, source_names = count_unique_sources(docs_with_scores)
         unique_outlets = len(set(source_names))
+        doc_date_range = _get_date_range(docs_with_scores)
 
-        # Format and yield final outputs
         latency_str = f"{total_time/1000:.1f}s"
         sources_str = f"{num_sources} articles from {unique_outlets} outlets"
         sources_detail = format_sources_with_sentiment(docs_with_scores)
-        yield answer, latency_str, sources_str, doc_date_range, sources_detail, context
+        yield history, latency_str, sources_str, doc_date_range, sources_detail, graph_state["context"]
 
     except Exception as e:
         error_msg = f"Error: {str(e)}"
         if not USE_HF_INFERENCE:
             error_msg += "\n\nMake sure Ollama is running with: `ollama serve`"
-        yield error_msg, "", "", "", "", ""
+        history[-1]["content"] = error_msg
+        yield history, "", "", "", "", ""
+
+
+def _has_answered_turns(graph_config):
+    """Whether this conversation thread already holds an answered turn, so
+    short follow-ups ("what about energy?") can be scored with that context.
+    Read from the LangGraph checkpoint rather than the Gradio chat history so
+    clarification-only turns (which never reach the graph) don't count."""
+    try:
+        snapshot = rag_graph.get_state(graph_config)
+        return any(isinstance(m, AIMessage) for m in snapshot.values.get("messages", []))
+    except Exception:
+        return False
 
 
 def clear_outputs():
-    """Clear all outputs."""
-    return "", "", "", "", "", "", ""
+    """Clear the input box and this turn's detail panels. Chat history is
+    untouched by this — use New Conversation to reset the conversation."""
+    return "", "", "", "", "", ""
+
+
+def new_conversation():
+    """Start a fresh conversation thread. The old thread_id's MemorySaver
+    state becomes unreferenced (never cleaned up) but that's fine at this
+    app's scale and process lifetime (a single-process Gradio demo)."""
+    return [], str(uuid.uuid4())
 
 
 # Custom CSS
@@ -474,11 +556,7 @@ custom_css = """
 #metric-daterange textarea {
     overflow: hidden !important;
 }
-/* Ensure main analysis box is scrollable */
-#analysis-output textarea {
-    overflow-y: auto !important;
-    max-height: 400px;
-}
+/* Ensure retrieved-context box is scrollable */
 #context-output textarea {
     overflow-y: auto !important;
     max-height: 300px;
@@ -492,6 +570,9 @@ def build_demo(stats, overall_sentiment):
     tests) without loading the vector store or building the interface.
     """
     with gr.Blocks(title="Financial News RAG Analyst") as demo:
+
+        # Per-session LangGraph checkpoint thread; a fresh UUID per browser session
+        thread_id_state = gr.State(value=lambda: str(uuid.uuid4()))
 
         # Hero Section
         llm_name = HF_MODEL.split("/")[-1] if USE_HF_INFERENCE else OLLAMA_MODEL
@@ -530,6 +611,15 @@ def build_demo(stats, overall_sentiment):
                     lines=2
                 )
 
+                gr.Markdown(
+                    "**Clarity is key.** Every question is scored for clarity before any AI "
+                    "is used. Vague or incomplete questions (e.g. *\"stocks?\"* or *\"what's "
+                    "going on?\"*) won't be answered: you'll get a one-line request for more "
+                    "detail instead. Name a company, sector, or topic **and** what you want to "
+                    "know about it.",
+                    elem_id="clarity-note",
+                )
+
                 date_filter_radio = gr.Radio(
                     choices=["Last Week", "Last 2 Weeks", "Last Month"],
                     value="Last Month",
@@ -540,6 +630,7 @@ def build_demo(stats, overall_sentiment):
                 with gr.Row():
                     submit_btn = gr.Button("Analyze", variant="primary", scale=2)
                     clear_btn = gr.Button("Clear", scale=1)
+                    new_conversation_btn = gr.Button("New Conversation", scale=1)
 
                 # Example questions
                 gr.Markdown("### Example Questions")
@@ -557,10 +648,9 @@ def build_demo(stats, overall_sentiment):
 
             # Results Section
             with gr.Column(scale=3):
-                answer_output = gr.Textbox(
+                chatbot_display = gr.Chatbot(
                     label="Analysis",
-                    lines=10,
-                    interactive=False,
+                    height=400,
                     elem_id="analysis-output"
                 )
 
@@ -595,9 +685,10 @@ def build_demo(stats, overall_sentiment):
             4. **Chunking:** RecursiveCharacterTextSplitter (1000 chars, 100 overlap)
             5. **Embedding:** sentence-transformers/all-MiniLM-L6-v2 (384 dims)
             6. **Storage:** ChromaDB with cosine similarity search + sentiment metadata
-            7. **Retrieval:** Top-K semantic search (configurable K)
-            8. **Synthesis:** {LLM_BACKEND} with sentiment-aware context
-            9. **Post-processing:** Source attribution + relevance scoring + individual sentiment labels
+            7. **Clarity gate:** Rule-based scoring (no LLM) of topic, intent, and specificity; questions under the threshold get a one-line clarification request instead of an answer
+            8. **Retrieval:** LangGraph-orchestrated adaptive semantic search — widens the date range and retries when the best match is weak
+            9. **Synthesis:** {LLM_BACKEND} with sentiment-aware context and multi-turn conversation memory (LangGraph `MemorySaver`, per-session thread)
+            10. **Post-processing:** Source attribution + relevance scoring + individual sentiment labels
 
             ### Infrastructure
             - **LLM Backend:** {LLM_BACKEND}
@@ -612,29 +703,35 @@ def build_demo(stats, overall_sentiment):
         # Connect functions
         submit_btn.click(
             fn=answer_question,
-            inputs=[question_input, date_filter_radio],
-            outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
+            inputs=[question_input, date_filter_radio, thread_id_state, chatbot_display],
+            outputs=[chatbot_display, latency_display, sources_count, date_range_display, sources_output, context_display]
         )
 
         question_input.submit(
             fn=answer_question,
-            inputs=[question_input, date_filter_radio],
-            outputs=[answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
+            inputs=[question_input, date_filter_radio, thread_id_state, chatbot_display],
+            outputs=[chatbot_display, latency_display, sources_count, date_range_display, sources_output, context_display]
         )
 
         clear_btn.click(
             fn=clear_outputs,
-            outputs=[question_input, answer_output, latency_display, sources_count, date_range_display, sources_output, context_display]
+            outputs=[question_input, latency_display, sources_count, date_range_display, sources_output, context_display]
+        )
+
+        new_conversation_btn.click(
+            fn=new_conversation,
+            outputs=[chatbot_display, thread_id_state]
         )
 
     return demo
 
 
 def main():
-    global vectorstore
+    global vectorstore, rag_graph
 
     print("Loading vector store...")
     vectorstore = load_vectorstore()
+    rag_graph = graph.build_graph(vectorstore)
     stats = get_index_stats()
     overall_sentiment = get_overall_sentiment_stats()
     print("Ready!")

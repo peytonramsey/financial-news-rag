@@ -82,6 +82,21 @@ rag:
   # Similarity scoring
   similarity_distance_divisor: 2  # Used in: (1 - score / divisor) * 100
 
+  # Adaptive retrieval (LangGraph): retry with a wider date range when the best match is weak
+  retrieval_grade_min_similarity_pct: 40  # below this, retrieval is graded "insufficient"; tune empirically
+  adaptive_retrieval_max_retries: 1
+
+  # Conversation memory (LangGraph): how much prior chat history feeds the follow-up query rewrite
+  contextualize_history_max_messages: 6   # message count (trim_messages, token_counter=len), ~3 prior turns
+
+# Query clarity gate (query_clarity.py): rule-based, no LLM tokens spent.
+# Questions scoring below min_score get a one-sentence clarification request
+# instead of running retrieval + generation.
+query_clarity:
+  enabled: true
+  min_score: 80          # 0-100; tune empirically
+  follow_up_bonus: 15    # credit for short follow-ups once a conversation has an answered turn
+
 # MLflow Configuration
 mlflow:
   experiment_name: "financial-news-rag"

@@ -10,6 +10,8 @@ from langchain_community.vectorstores import Chroma
 from langchain_community.embeddings import HuggingFaceEmbeddings
 # pyrefly: ignore [missing-import]
 from langchain_core.messages import HumanMessage, AIMessage
+import functools
+import html
 import time
 # pyrefly: ignore [missing-import]
 import json
@@ -252,8 +254,35 @@ def score_to_similarity(score):
     return max(0, (1 - score / divisor)) * 100
 
 
+SENTIMENT_COLORS = {
+    'positive': '#22c55e',
+    'neutral': '#94a3b8',
+    'negative': '#ef4444',
+}
+
+
+def _sentiment_bar(positive, neutral, negative, height=8):
+    """Stacked positive/neutral/negative bar as inline HTML."""
+    total = positive + neutral + negative
+    if total == 0:
+        return ""
+    segments = "".join(
+        f"<div style='width: {count / total * 100:.1f}%; background: {SENTIMENT_COLORS[label]};'></div>"
+        for label, count in (("positive", positive), ("neutral", neutral), ("negative", negative))
+        if count
+    )
+    return f"<div class='sent-bar' style='height: {height}px;'>{segments}</div>"
+
+
+def _sentiment_legend():
+    return "<div class='sentiment-legend'>" + "".join(
+        f"<span><i style='background: {color};'></i>{label.capitalize()}</span>"
+        for label, color in SENTIMENT_COLORS.items()
+    ) + "</div>"
+
+
 def format_sources_with_sentiment(docs_with_scores):
-    """Format source documents with sentiment for HTML display."""
+    """Format source documents as sentiment-tagged cards for HTML display."""
     sources = []
     seen = set()
 
@@ -265,51 +294,69 @@ def format_sources_with_sentiment(docs_with_scores):
             continue
         seen.add(url)
 
-        # Convert distance to similarity percentage
         similarity = score_to_similarity(score)
-
-        # Get sentiment data
         sentiment_label = meta.get('sentiment_label', 'neutral')
         sentiment_score = meta.get('sentiment_score', 0.0)
         sector = meta.get('sector', 'General Market')
+        color = SENTIMENT_COLORS.get(sentiment_label, SENTIMENT_COLORS['neutral'])
+        title = html.escape(meta.get('title', 'No Title'))
+        source = html.escape(meta.get('source', 'Unknown'))
+        date = format_date(meta.get('published_date', 'Unknown')[:10])
 
-        # Sentiment colors
-        color_map = {
-            'positive': '#22c55e',
-            'negative': '#ef4444',
-            'neutral': '#94a3b8'
-        }
-
-        color = color_map.get(sentiment_label, '#94a3b8')
-
-        # Build HTML for this source
-        html = f"""
-        <div style='border-left: 4px solid {color}; padding: 12px; margin: 12px 0; background: #f9fafb; border-radius: 4px;'>
-            <div style='margin-bottom: 8px;'>
-                <strong style='font-size: 15px; line-height: 1.4; display: block; word-wrap: break-word; color: #000000;'>{meta.get('title', 'No Title')}</strong>
+        sources.append(f"""
+        <div class='source-card' style='border-left-color: {color};'>
+            <div class='source-title'>{title}</div>
+            <div class='source-badges'>
+                <span class='badge' style='background: {color};'>{sentiment_label.upper()} {sentiment_score:.0%}</span>
+                <span class='badge badge-sector'>{html.escape(sector)}</span>
+                <span class='badge'>Relevance {similarity:.0f}%</span>
             </div>
-            <div style='display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;'>
-                <span style='padding: 3px 8px; background: {color}; color: white; border-radius: 4px; font-size: 12px; font-weight: 500;'>
-                    {sentiment_label.upper()} ({sentiment_score:.0%})
-                </span>
-                <span style='padding: 3px 8px; background: #6366f1; color: white; border-radius: 4px; font-size: 12px;'>
-                    {sector}
-                </span>
-                <span style='padding: 3px 8px; background: #64748b; color: white; border-radius: 4px; font-size: 12px;'>
-                    Relevance: {similarity:.0f}%
-                </span>
+            <div class='source-meta'>
+                {source} · {date} · <a href='{html.escape(url, quote=True)}' target='_blank' rel='noopener'>Read article →</a>
             </div>
-            <div style='font-size: 13px; color: #64748b; margin-bottom: 4px;'>
-                {meta.get('source', 'Unknown')} • {format_date(meta.get('published_date', 'Unknown')[:10])}
-            </div>
-            <a href='{url}' target='_blank' style='font-size: 13px; color: #6366f1; text-decoration: none;'>
-                Read Full Article →
-            </a>
         </div>
-        """
-        sources.append(html)
+        """)
 
-    return "".join(sources) if sources else "<p>No sources found.</p>"
+    return "".join(sources) if sources else "<p class='panel-sub'>No sources found.</p>"
+
+
+def render_sources_panel(question, docs_with_scores, sentiment_summary):
+    """Right-hand panel for an answered question: what was asked, the
+    sentiment mix of the retrieved articles, then one card per source."""
+    shown_question = question if len(question) <= 90 else question[:87].rstrip() + "…"
+    pos = sentiment_summary.get('positive_count', 0)
+    neu = sentiment_summary.get('neutral_count', 0)
+    neg = sentiment_summary.get('negative_count', 0)
+    return f"""
+    <div class='panel-heading'>Sources for “{html.escape(shown_question)}”</div>
+    <div class='panel-sub'>{pos + neu + neg} retrieved chunks · {pos} positive · {neu} neutral · {neg} negative</div>
+    {_sentiment_bar(pos, neu, neg)}
+    {format_sources_with_sentiment(docs_with_scores)}
+    """
+
+
+def render_sector_snapshot(overall_sentiment):
+    """Empty-state panel: sentiment across the whole index, by sector."""
+    if not overall_sentiment:
+        return render_panel_notice("Sources appear here after each answer", "")
+    rows = []
+    for sector, s in sorted(overall_sentiment.items(), key=lambda kv: kv[1]['total'], reverse=True):
+        rows.append(f"""
+        <div class='sector-row'>
+            <div class='sector-row-head'><span>{html.escape(sector)}</span><span>{s['total']} articles</span></div>
+            {_sentiment_bar(s['positive'], s['neutral'], s['negative'], height=6)}
+        </div>
+        """)
+    return f"""
+    <div class='panel-heading'>Sources appear here after each answer</div>
+    <div class='panel-sub'>Meanwhile, here's the sentiment across every indexed article, by sector:</div>
+    {''.join(rows)}
+    {_sentiment_legend()}
+    """
+
+
+def render_panel_notice(heading, detail):
+    return f"<div class='panel-heading'>{html.escape(heading)}</div><div class='panel-sub'>{html.escape(detail)}</div>"
 
 
 def get_overall_sentiment_summary(docs_with_scores):
@@ -442,7 +489,12 @@ STANDALONE QUESTION:"""
 
 def answer_question(question, date_filter, thread_id, history):
     """Process a question through the LangGraph RAG pipeline and stream the
-    answer into the chat history, along with detailed metrics.
+    answer into the chat history.
+
+    Yields (chat history, stats line, sources panel HTML, raw context). The
+    sources panel is filled as soon as retrieval finishes, before the LLM
+    starts writing, so the evidence shows up first and the answer streams
+    in beside it.
 
     The graph (graph.rag_graph) owns retrieval, adaptive date-widening
     retries, sentiment summarization, and prompt assembly; the checkpointer
@@ -451,7 +503,7 @@ def answer_question(question, date_filter, thread_id, history):
     backends aren't LangChain chat models.
     """
     if not question.strip():
-        yield history, "", "", "", "", ""
+        yield history, gr.skip(), gr.skip(), gr.skip()
         return
 
     graph_config = {"configurable": {"thread_id": thread_id}}
@@ -465,8 +517,12 @@ def answer_question(question, date_filter, thread_id, history):
                 {"role": "user", "content": question},
                 {"role": "assistant", "content": clarity.clarification},
             ]
-            skipped = f"Not run (clarity {clarity.score}% < {clarity.threshold}%)"
-            yield history, "", skipped, "", "", ""
+            notice = render_panel_notice(
+                "No sources for this question",
+                f"It scored {clarity.score}% on clarity (needs {clarity.threshold}%), "
+                "so nothing was retrieved and no AI was used.",
+            )
+            yield history, "", notice, ""
             return
 
     history = history + [
@@ -489,35 +545,37 @@ def answer_question(question, date_filter, thread_id, history):
         docs_with_scores = graph_state["docs_with_scores"]
         prompt = graph_state["prompt"]
 
+        # Evidence first: show the sources before the answer starts streaming
         history[-1]["content"] = "Analyzing..."
-        yield history, "", "", "", "", ""
+        sources_panel = render_sources_panel(question, docs_with_scores, graph_state["sentiment_summary"])
+        yield history, "", sources_panel, graph_state["context"]
 
         answer = ""
         for chunk in llm_generate(prompt, stream=True):
             answer += chunk["content"]
             history[-1]["content"] = answer
-            yield history, "", "", "", "", ""
+            # Skip the panels while streaming so the sources don't re-render on every token
+            yield history, gr.skip(), gr.skip(), gr.skip()
 
         # Persist the assistant turn so future follow-ups can contextualize against it
         rag_graph.update_state(graph_config, {"messages": [AIMessage(content=answer)]})
 
-        # Metrics
         total_time = (time.time() - start_time) * 1000
         num_sources, source_names = count_unique_sources(docs_with_scores)
         unique_outlets = len(set(source_names))
         doc_date_range = _get_date_range(docs_with_scores)
-
-        latency_str = f"{total_time/1000:.1f}s"
-        sources_str = f"{num_sources} articles from {unique_outlets} outlets"
-        sources_detail = format_sources_with_sentiment(docs_with_scores)
-        yield history, latency_str, sources_str, doc_date_range, sources_detail, graph_state["context"]
+        stats_line = (
+            f"{total_time / 1000:.1f}s · {num_sources} articles from {unique_outlets} outlets"
+            f" · {doc_date_range}"
+        )
+        yield history, stats_line, gr.skip(), gr.skip()
 
     except Exception as e:
         error_msg = f"Error: {str(e)}"
         if not USE_HF_INFERENCE:
             error_msg += "\n\nMake sure Ollama is running with: `ollama serve`"
         history[-1]["content"] = error_msg
-        yield history, "", "", "", "", ""
+        yield history, "", gr.skip(), gr.skip()
 
 
 def _has_answered_turns(graph_config):
@@ -532,34 +590,139 @@ def _has_answered_turns(graph_config):
         return False
 
 
-def clear_outputs():
-    """Clear the input box and this turn's detail panels. Chat history is
-    untouched by this — use New Conversation to reset the conversation."""
-    return "", "", "", "", "", ""
+def new_conversation(empty_panel_html=""):
+    """Start a fresh conversation thread and reset every panel. The old
+    thread_id's MemorySaver state becomes unreferenced (never cleaned up)
+    but that's fine at this app's scale and process lifetime (a
+    single-process Gradio demo).
+
+    Returns (chat history, thread id, input box, stats line, sources panel,
+    raw context)."""
+    return [], str(uuid.uuid4()), "", "", empty_panel_html, ""
 
 
-def new_conversation():
-    """Start a fresh conversation thread. The old thread_id's MemorySaver
-    state becomes unreferenced (never cleaned up) but that's fine at this
-    app's scale and process lifetime (a single-process Gradio demo)."""
-    return [], str(uuid.uuid4())
+def _take_question(question):
+    """Move the typed question out of the input box so it clears on send."""
+    return "", question
 
 
-# Custom CSS
+def _take_example(evt: gr.SelectData):
+    """Ask a clicked example question straight away."""
+    return evt.value["text"]
+
+
+EXAMPLE_QUESTIONS = [
+    "What are the main risks to tech stocks?",
+    "What is the Federal Reserve doing about inflation?",
+    "What's the sentiment on energy and oil stocks?",
+    "Which sectors show the most positive sentiment?",
+]
+
+
+# Custom CSS. Colours use Gradio's theme variables so everything reads in
+# both light and dark mode.
 custom_css = """
 .gradio-container {
     max-width: 1200px !important;
 }
-/* Hide scrollbars on small metric textboxes only */
-#metric-latency textarea,
-#metric-sources textarea,
-#metric-daterange textarea {
-    overflow: hidden !important;
+#app-header h1 {
+    margin-bottom: 4px;
 }
-/* Ensure retrieved-context box is scrollable */
+#app-header p,
+#answer-stats p,
+#clarity-note p {
+    color: var(--body-text-color-subdued);
+    font-size: var(--text-sm);
+    margin: 0;
+}
 #context-output textarea {
     overflow-y: auto !important;
     max-height: 300px;
+}
+.panel-heading {
+    font-weight: 600;
+    color: var(--body-text-color);
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+.panel-sub {
+    font-size: var(--text-sm);
+    color: var(--body-text-color-subdued);
+    margin-bottom: 10px;
+}
+.sent-bar {
+    display: flex;
+    width: 100%;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--border-color-primary);
+    margin: 4px 0 14px;
+}
+.source-card {
+    border-left: 4px solid;
+    padding: 10px 12px;
+    margin: 0 0 10px;
+    background: var(--background-fill-secondary);
+    border-radius: 6px;
+}
+.source-title {
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--body-text-color);
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+.source-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+.badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: white;
+    background: #64748b;
+}
+.badge-sector {
+    background: #6366f1;
+}
+.source-meta {
+    font-size: 13px;
+    color: var(--body-text-color-subdued);
+}
+.source-meta a {
+    color: var(--color-accent);
+    text-decoration: none;
+}
+.sector-row {
+    margin-bottom: 12px;
+}
+.sector-row .sent-bar {
+    margin: 4px 0 0;
+}
+.sector-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-sm);
+    color: var(--body-text-color);
+}
+.sector-row-head span:last-child {
+    color: var(--body-text-color-subdued);
+}
+.sentiment-legend {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--body-text-color-subdued);
+}
+.sentiment-legend i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
 }
 """
 
@@ -569,115 +732,89 @@ def build_demo(stats, overall_sentiment):
     Kept separate from module import time so `app.py` can be imported (e.g. by
     tests) without loading the vector store or building the interface.
     """
+    total_articles = sum(s['total'] for s in overall_sentiment.values())
+    total_positive = sum(s['positive'] for s in overall_sentiment.values())
+    total_negative = sum(s['negative'] for s in overall_sentiment.values())
+    total_neutral = sum(s['neutral'] for s in overall_sentiment.values())
+    pos_pct = (total_positive / total_articles * 100) if total_articles > 0 else 0
+    neg_pct = (total_negative / total_articles * 100) if total_articles > 0 else 0
+    neu_pct = (total_neutral / total_articles * 100) if total_articles > 0 else 0
+
+    llm_name = HF_MODEL.split("/")[-1] if USE_HF_INFERENCE else OLLAMA_MODEL
+    snapshot_html = render_sector_snapshot(overall_sentiment)
+
     with gr.Blocks(title="Financial News RAG Analyst") as demo:
 
         # Per-session LangGraph checkpoint thread; a fresh UUID per browser session
         thread_id_state = gr.State(value=lambda: str(uuid.uuid4()))
+        # The question being answered, so the input box can clear as soon as it's sent
+        pending_question = gr.State("")
 
-        # Hero Section
-        llm_name = HF_MODEL.split("/")[-1] if USE_HF_INFERENCE else OLLAMA_MODEL
-        gr.Markdown(f"""
-        # Financial News RAG Analyst
+        # Header: title + one line of index stats
+        gr.Markdown(
+            f"# Financial News RAG Analyst\n"
+            f"{stats['articles']} articles · {stats['sources']} sources · "
+            f"{len(overall_sentiment)} sectors · {stats['date_range']} · "
+            f"Sentiment {pos_pct:.0f}% positive / {neu_pct:.0f}% neutral / {neg_pct:.0f}% negative",
+            elem_id="app-header",
+        )
 
-        Ask questions about recent market news and get AI-powered analysis with sentiment insights.
-        """)
-
-        # Compact Dashboard - inline format
-        total_articles = sum(s['total'] for s in overall_sentiment.values())
-        total_positive = sum(s['positive'] for s in overall_sentiment.values())
-        total_negative = sum(s['negative'] for s in overall_sentiment.values())
-        total_neutral = sum(s['neutral'] for s in overall_sentiment.values())
-
-        pos_pct = (total_positive / total_articles * 100) if total_articles > 0 else 0
-        neg_pct = (total_negative / total_articles * 100) if total_articles > 0 else 0
-        neu_pct = (total_neutral / total_articles * 100) if total_articles > 0 else 0
-
-        gr.Markdown(f"""
-        **Data:** {stats['articles']} articles · {stats['sources']} sources · {len(overall_sentiment)} sectors · {stats['date_range']}
-
-        **Sentiment:** {pos_pct:.0f}% Positive, {neu_pct:.0f}% Neutral, {neg_pct:.0f}% Negative
-
-        **Models:** {llm_name} via {LLM_BACKEND}, FinBERT sentiment, MiniLM embeddings
-        """)
-
-        gr.Markdown("---")
-
-        # Main Query Interface
-        with gr.Row():
-            with gr.Column(scale=2):
-                question_input = gr.Textbox(
-                    label="Ask about recent financial news",
-                    placeholder="e.g., What are the main risks to tech stocks this week?",
-                    lines=2
+        with gr.Row(equal_height=False):
+            # Left: the conversation
+            with gr.Column(scale=3):
+                chatbot_display = gr.Chatbot(
+                    show_label=False,
+                    height=520,
+                    placeholder="**Ask about recent financial news**<br>Pick an example or type your own question below.",
+                    examples=[{"text": q} for q in EXAMPLE_QUESTIONS],
+                    elem_id="analysis-output",
                 )
+                stats_display = gr.Markdown("", elem_id="answer-stats")
+
+                with gr.Row(equal_height=True):
+                    question_input = gr.Textbox(
+                        show_label=False,
+                        placeholder="Ask about a company, sector, or market topic…",
+                        lines=1,
+                        max_lines=4,
+                        scale=5,
+                        container=False,
+                        autofocus=True,
+                    )
+                    submit_btn = gr.Button("Analyze", variant="primary", scale=1, min_width=110)
 
                 gr.Markdown(
-                    "**Clarity is key.** Every question is scored for clarity before any AI "
-                    "is used. Vague or incomplete questions (e.g. *\"stocks?\"* or *\"what's "
-                    "going on?\"*) won't be answered: you'll get a one-line request for more "
-                    "detail instead. Name a company, sector, or topic **and** what you want to "
-                    "know about it.",
+                    "Be specific: name a company, sector, or topic and what you want to know. "
+                    "Vague questions get a one-line clarification request instead of an answer.",
                     elem_id="clarity-note",
                 )
 
-                date_filter_radio = gr.Radio(
-                    choices=["Last Week", "Last 2 Weeks", "Last Month"],
-                    value="Last Month",
-                    label="Date Range",
-                    info="Filter retrieved articles by publication date"
-                )
+                with gr.Row(equal_height=True):
+                    date_filter_radio = gr.Radio(
+                        choices=list(DATE_FILTER_DAYS.keys()),
+                        value="Last Month",
+                        show_label=False,
+                        container=False,
+                        scale=4,
+                    )
+                    new_conversation_btn = gr.Button("New chat", size="sm", variant="secondary", scale=1, min_width=100)
 
-                with gr.Row():
-                    submit_btn = gr.Button("Analyze", variant="primary", scale=2)
-                    clear_btn = gr.Button("Clear", scale=1)
-                    new_conversation_btn = gr.Button("New Conversation", scale=1)
-
-                # Example questions
-                gr.Markdown("### Example Questions")
-                gr.Examples(
-                    examples=[
-                        ["What are the main risks to tech stocks?"],
-                        ["What is the Federal Reserve doing about inflation?"],
-                        ["How is the healthcare sector performing?"],
-                        ["What's the sentiment on energy and oil stocks?"],
-                        ["Are consumers spending more or cutting back?"],
-                        ["Which sectors show the most positive sentiment?"],
-                    ],
-                    inputs=question_input,
-                )
-
-            # Results Section
-            with gr.Column(scale=3):
-                chatbot_display = gr.Chatbot(
-                    label="Analysis",
-                    height=400,
-                    elem_id="analysis-output"
-                )
-
-                # Query metrics
-                with gr.Row():
-                    latency_display = gr.Textbox(label="Response Time", interactive=False, scale=1, max_lines=2, elem_id="metric-latency")
-                    sources_count = gr.Textbox(label="Sources Used", interactive=False, scale=1, max_lines=2, elem_id="metric-sources")
-                    date_range_display = gr.Textbox(label="Date Range", interactive=False, scale=1, max_lines=3, elem_id="metric-daterange")
-
-                # Source breakdown
-                with gr.Accordion("Source Details & Citations", open=True):
-                    sources_output = gr.HTML()
-
-                # Retrieved context
-                with gr.Accordion("Retrieved Context (What the AI Saw)", open=False):
+            # Right: the evidence behind the latest answer
+            with gr.Column(scale=2):
+                gr.Markdown("#### Sources")
+                sources_output = gr.HTML(snapshot_html, max_height=440, elem_id="sources-panel")
+                with gr.Accordion("Raw context the AI saw", open=False):
                     context_display = gr.Textbox(
-                        label="Raw chunks used for answer generation",
+                        show_label=False,
                         lines=10,
                         interactive=False,
-                        elem_id="context-output"
+                        elem_id="context-output",
                     )
 
-        gr.Markdown("---")
-
-        # Technical Details Footer
-        with gr.Accordion("Technical Architecture", open=False):
+        with gr.Accordion("Under the hood", open=False):
             gr.Markdown(f"""
+            **Models:** {llm_name} via {LLM_BACKEND} · FinBERT sentiment · MiniLM embeddings
+
             ### RAG Pipeline
             1. **Ingestion:** Finnhub API → curated articles with smart filtering and quality scoring
             2. **Sentiment Analysis:** FinBERT classification (positive/negative/neutral) per article
@@ -700,27 +837,23 @@ def build_demo(stats, overall_sentiment):
             - **HuggingFace Spaces:** Set `USE_HF_INFERENCE=true` → uses HF Inference API
             """)
 
-        # Connect functions
-        submit_btn.click(
-            fn=answer_question,
-            inputs=[question_input, date_filter_radio, thread_id_state, chatbot_display],
-            outputs=[chatbot_display, latency_display, sources_count, date_range_display, sources_output, context_display]
-        )
+        answer_inputs = [pending_question, date_filter_radio, thread_id_state, chatbot_display]
+        answer_outputs = [chatbot_display, stats_display, sources_output, context_display]
 
-        question_input.submit(
-            fn=answer_question,
-            inputs=[question_input, date_filter_radio, thread_id_state, chatbot_display],
-            outputs=[chatbot_display, latency_display, sources_count, date_range_display, sources_output, context_display]
-        )
+        gr.on(
+            triggers=[submit_btn.click, question_input.submit],
+            fn=_take_question,
+            inputs=question_input,
+            outputs=[question_input, pending_question],
+        ).then(fn=answer_question, inputs=answer_inputs, outputs=answer_outputs)
 
-        clear_btn.click(
-            fn=clear_outputs,
-            outputs=[question_input, latency_display, sources_count, date_range_display, sources_output, context_display]
-        )
+        chatbot_display.example_select(
+            fn=_take_example, outputs=pending_question
+        ).then(fn=answer_question, inputs=answer_inputs, outputs=answer_outputs)
 
         new_conversation_btn.click(
-            fn=new_conversation,
-            outputs=[chatbot_display, thread_id_state]
+            fn=functools.partial(new_conversation, snapshot_html),
+            outputs=[chatbot_display, thread_id_state, question_input, stats_display, sources_output, context_display],
         )
 
     return demo

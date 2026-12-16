@@ -123,12 +123,13 @@ def test_answer_question_short_circuits_vague_question(monkeypatch):
     outputs = list(app.answer_question("stocks?", "Last Month", "thread-vague", []))
 
     assert len(outputs) == 1
-    history, latency, sources, _, sources_html, context = outputs[0]
+    history, stats_line, sources_panel, context = outputs[0]
     assert history[0] == {"role": "user", "content": "stocks?"}
     assert history[1]["role"] == "assistant"
     assert history[1]["content"] == score_query_clarity("stocks?").clarification
-    assert "clarity" in sources.lower()
-    assert latency == sources_html == context == ""
+    assert "No sources for this question" in sources_panel
+    assert "clarity" in sources_panel.lower()
+    assert stats_line == context == ""
 
 
 def test_answer_question_uses_graph_history_for_follow_ups(monkeypatch):
@@ -151,3 +152,52 @@ def test_answer_question_uses_graph_history_for_follow_ups(monkeypatch):
 def test_has_answered_turns_false_without_graph(monkeypatch):
     monkeypatch.setattr(app, "rag_graph", None)
     assert app._has_answered_turns({"configurable": {"thread_id": "t"}}) is False
+
+
+def test_answer_question_shows_sources_before_streaming(monkeypatch, sample_docs_with_scores):
+    """The sources panel must be filled on the first yield after retrieval,
+    before any answer tokens arrive."""
+
+    class StubGraph:
+        def get_state(self, config):
+            class Snapshot:
+                values = {"messages": []}
+            return Snapshot()
+
+        def invoke(self, state, config):
+            return {
+                "docs_with_scores": sample_docs_with_scores,
+                "prompt": "p",
+                "context": "ctx",
+                "sentiment_summary": app.get_overall_sentiment_summary(sample_docs_with_scores),
+            }
+
+        def update_state(self, config, values):
+            pass
+
+    monkeypatch.setattr(app, "rag_graph", StubGraph())
+    monkeypatch.setattr(app, "llm_generate", lambda *a, **k: iter([{"content": "Ans"}, {"content": "wer"}]))
+
+    # Read each yield as it arrives, like Gradio does: the generator keeps
+    # mutating the same history list, so collecting them all first would
+    # only ever show the final state.
+    gen = app.answer_question(
+        "What are the main risks to tech stocks?", "Last Month", "t-sources", []
+    )
+    first_history, _, first_panel, first_context = next(gen)
+    assert first_history[-1]["content"] == "Analyzing..."
+    assert "Sources for" in first_panel
+    for doc, _ in sample_docs_with_scores:
+        assert doc.metadata["title"] in first_panel
+    assert first_context == "ctx"
+
+    final_history, final_stats, _, _ = list(gen)[-1]
+    assert final_history[-1]["content"] == "Answer"
+    assert "articles from" in final_stats
+
+
+def test_new_conversation_resets_every_panel():
+    history, thread_id, question, stats_line, panel, context = app.new_conversation("<snapshot>")
+    assert history == [] and question == stats_line == context == ""
+    assert panel == "<snapshot>"
+    assert thread_id

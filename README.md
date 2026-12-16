@@ -71,11 +71,14 @@ graph hands back a finished prompt.
    (`meta-llama/Llama-3.1-70B-Instruct` by default, see `config.yaml`) via the Hugging Face
    serverless Inference API, and streamed back token-by-token. The finished answer is then
    written back into the LangGraph thread so later follow-ups can reference it.
-8. The UI renders the answer in a running chat transcript alongside the actual source cards
-   (outlet, date, sentiment badge, relevance score, link to the original article) and the raw
-   retrieved context, so every claim in the answer can be checked against what the model
-   actually saw. A "New Conversation" button starts a fresh thread when you want to change
-   topics.
+8. The UI is two columns: the chat on the left, the evidence on the right. As soon as
+   retrieval finishes (before the answer starts streaming) the Sources panel fills with the
+   question being answered, a sentiment bar for the retrieved articles, and one card per
+   source (outlet, date, sentiment badge, relevance score, link to the original article),
+   with the raw retrieved context in a collapsible section underneath. Every claim in the
+   answer can be checked against what the model actually saw. Before the first question the
+   panel shows sentiment by sector across the whole index, and a "New chat" button starts a
+   fresh thread when you want to change topics.
 
 Swapping `USE_HF_INFERENCE=false` runs the same pipeline against a local
 [Ollama](https://ollama.com) model (`phi3:mini` by default) instead of the HF Inference API.

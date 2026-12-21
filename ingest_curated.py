@@ -3,22 +3,28 @@
 import json
 import os
 import re
-import requests
-from datetime import datetime, timedelta
-# pyrefly: ignore [missing-import]
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-# pyrefly: ignore [missing-import]
-from langchain_community.vectorstores import Chroma
-# pyrefly: ignore [missing-import]
-from langchain_community.embeddings import HuggingFaceEmbeddings
 import shutil
-from sentiment_scorer import SentimentScorer
-from sector_classifier import SectorClassifier
-from difflib import SequenceMatcher
 from collections import Counter
+from datetime import datetime, timedelta
+from difflib import SequenceMatcher
+
+import requests
+
 # pyrefly: ignore [missing-import]
 from dotenv import load_dotenv
+
+# pyrefly: ignore [missing-import]
+from langchain_community.embeddings import HuggingFaceEmbeddings
+
+# pyrefly: ignore [missing-import]
+from langchain_community.vectorstores import Chroma
+
+# pyrefly: ignore [missing-import]
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 from config_loader import get_config
+from sector_classifier import SectorClassifier
+from sentiment_scorer import SentimentScorer
 
 # Load environment variables and config
 load_dotenv()
@@ -109,23 +115,27 @@ def is_high_quality_article(article, debug=False):
 
     # Must NOT be in blocklist
     if is_blocked_source(source):
-        if debug: print(f"  FILTERED: Blocklist - {source}")
+        if debug:
+            print(f"  FILTERED: Blocklist - {source}")
         return False
 
     # Length check
     if len(content) < min_content_length:
-        if debug: print(f"  FILTERED: Too short ({len(content)} chars) - {title[:50]}")
+        if debug:
+            print(f"  FILTERED: Too short ({len(content)} chars) - {title[:50]}")
         return False
 
     # Title check
     if len(title) < min_title_length:
-        if debug: print(f"  FILTERED: Title too short ({len(title)} chars)")
+        if debug:
+            print(f"  FILTERED: Title too short ({len(title)} chars)")
         return False
 
     # Promotional content check
     text_lower = (title + content).lower()
     if any(kw in text_lower for kw in spam_keywords):
-        if debug: print(f"  FILTERED: Spam keyword - {title[:50]}")
+        if debug:
+            print(f"  FILTERED: Spam keyword - {title[:50]}")
         return False
 
     # Recency check
@@ -135,9 +145,10 @@ def is_high_quality_article(article, debug=False):
             pub_datetime = datetime.fromisoformat(published_date.replace('Z', '+00:00'))
             days_old = (datetime.now(pub_datetime.tzinfo) - pub_datetime).days
             if days_old > max_age_days:
-                if debug: print(f"  FILTERED: Too old ({days_old} days) - {title[:50]}")
+                if debug:
+                    print(f"  FILTERED: Too old ({days_old} days) - {title[:50]}")
                 return False
-        except:
+        except Exception:
             pass  # If date parsing fails, don't filter out
 
     return True
@@ -172,7 +183,7 @@ def calculate_quality_score(article):
             pub_datetime = datetime.fromisoformat(published_date.replace('Z', '+00:00'))
             days_old = (datetime.now(pub_datetime.tzinfo) - pub_datetime).days
             score += max(0, MAX_RECENCY_SCORE - days_old * RECENCY_WEIGHT)
-        except:
+        except Exception:
             score += 20  # Default if date parsing fails
 
     # Content length bonus (longer = more substantial, up to a point)
@@ -255,7 +266,7 @@ def select_diverse_articles(articles, sector_classifier, target_count=100):
         if len(selected) >= target_count:
             break
 
-    print(f"\nFinal sector distribution:")
+    print("\nFinal sector distribution:")
     for sector, count in sector_counts.items():
         quota = SECTOR_QUOTAS.get(sector, 0)
         print(f"  {sector}: {count}/{quota}")
@@ -384,7 +395,7 @@ def apply_smart_filters(articles):
     print("Smart filtering")
     print("=" * 50)
 
-    print(f"\nQuality filter...")
+    print("\nQuality filter...")
     print(f"  Input: {len(articles)} articles")
     quality_articles = [a for a in articles if is_high_quality_article(a)]
     min_content = config.get('filtering', 'min_content_length')
@@ -392,15 +403,15 @@ def apply_smart_filters(articles):
     max_age = config.get('filtering', 'max_article_age_days')
     print(f"  Output: {len(quality_articles)} articles (min {min_content} chars, {min_title}+ char title, <{max_age} days old, not blocklisted)")
 
-    print(f"\nRelevance filter...")
+    print("\nRelevance filter...")
     relevant_articles = [a for a in quality_articles if is_relevant_article(a)]
     print(f"  Output: {len(relevant_articles)} articles (priority topics/tickers)")
 
-    print(f"\nDeduplication...")
+    print("\nDeduplication...")
     unique_articles = deduplicate_by_title(relevant_articles)
     print(f"  Output: {len(unique_articles)} unique articles")
 
-    print(f"\nDiversity selection...")
+    print("\nDiversity selection...")
     sector_classifier = SectorClassifier()
     selected_articles = select_diverse_articles(unique_articles, sector_classifier, TARGET_ARTICLE_COUNT)
     print(f"  Output: {len(selected_articles)} articles (balanced across sectors)")
@@ -559,7 +570,7 @@ def main():
     print("Testing")
     print("=" * 50)
     results = vectorstore.similarity_search("What is the Fed doing about inflation?", k=3)
-    print(f"Test query results:")
+    print("Test query results:")
     for i, r in enumerate(results):
         print(f"  {i+1}. [{r.metadata['sector']}] {r.metadata['title'][:60]}...")
 

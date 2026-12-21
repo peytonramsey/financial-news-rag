@@ -1,8 +1,8 @@
 # Configuration loader for RAG system
 
-import yaml
 import os
-from pathlib import Path
+
+import yaml
 
 
 class Config:
@@ -17,7 +17,7 @@ class Config:
         if not os.path.exists(self.config_path):
             raise FileNotFoundError(f"Config file not found: {self.config_path}")
 
-        with open(self.config_path, 'r', encoding='utf-8') as f:
+        with open(self.config_path, encoding='utf-8') as f:
             return yaml.safe_load(f)
 
     def get(self, *keys, default=None):

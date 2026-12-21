@@ -1,3 +1,7 @@
 # Dev-only dependencies (not installed in the production Docker image)
 -r requirements.txt
 pytest>=8.0.0
+ruff>=0.6.0
+# Offline evaluation and figures (eval/)
+matplotlib>=3.8.0
+pandas>=2.0.0

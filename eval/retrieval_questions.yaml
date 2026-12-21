@@ -1,0 +1,338 @@
+description: 'Hand-written retrieval questions with hand-labeled relevant articles, in three sets: direct (wording close to
+  the article), paraphrased (key nouns avoided) and out_of_corpus (no answer in the index; used to test the retrieval grader).
+  Labels refer to the snapshot pinned in eval/snapshot.py.'
+questions:
+- id: q01
+  set: direct
+  question: How much have Bitcoin holders lost on paper after the crypto sell-off?
+  relevant:
+  - url: https://www.bloomberg.com/news/articles/2026-12-18/bitcoin-paper-losses-top-400-billion-after-painful-rout
+    title: Bitcoin paper losses top $400 billion after painful rout
+- id: q02
+  set: direct
+  question: Did the Treasury Secretary talk to Nvidia's board about national security?
+  relevant:
+  - url: https://www.bloomberg.com/news/articles/2026-12-18/bessent-spoke-to-nvidia-board-on-security-company-tells-senator
+    title: Bessent spoke to Nvidia board on security, company tells Senator
+- id: q03
+  set: direct
+  question: What is STMicroelectronics doing to get into the laser business?
+  relevant:
+  - url: https://finnhub.io/api/news?id=738165235ee0a7757d9808d6a65b02dd2221463ac64504984f5d72a4264318d7
+    title: STMicro acquires tech and R&D from Almae, signs deal with AWS
+- id: q04
+  set: direct
+  question: Why are footwear stocks lagging even though running shoe demand is strong?
+  relevant:
+  - url: https://finnhub.io/api/news?id=fd966364fe7ad2f570869662f916c325a40d0fd1985c74719590da9909145ff9
+    title: The rise of $200 running shoes
+  - url: https://www.cnbc.com/2026/12/20/running-shoe-sales-on-deckers-stock.html
+    title: Running shoes are booming. Wall Street isn't sold
+- id: q05
+  set: direct
+  question: Could Eli Lilly's weight-loss pills make it the next Nvidia?
+  relevant:
+  - url: https://finnhub.io/api/news?id=83ce6b7948ed39550c537586e258e8f00169bda7ffb3a39bb0522119f81bd3d6
+    title: This Investor thinks Eli Lilly could be the next Nvidia, as demand for weight-loss drugs expands
+- id: q06
+  set: direct
+  question: What does Dan Ives think about Jensen Huang staying on as Nvidia CEO?
+  relevant:
+  - url: https://finnhub.io/api/news?id=7e879d0aa9ba14439b2032436005892a5852531108ea5805e3a9d03fa598eaf0
+    title: Nvidia is better off keeping Jensen Huang as CEO, Dan Ives says
+- id: q07
+  set: direct
+  question: How can wealthy investors use market swings to cut their tax bill?
+  relevant:
+  - url: https://www.cnbc.com/2026/12/21/how-wealthy-investors-use-stock-market-volatility-to-save-on-taxes.html
+    title: How wealthy investors use stock-market volatility to save on taxes
+- id: q08
+  set: direct
+  question: When will Exxon's Papua New Guinea LNG project start producing?
+  relevant:
+  - url: https://finnhub.io/api/news?id=17137d072ef66aa3737a37c8ca879fa53a600376b87fb96e4996e1c77d0382f8
+    title: ExxonMobil says first LNG from Papua New Guinea project expected by 2031
+  - url: https://finnhub.io/api/news?id=fdb5c0d50985b092cfa487e314c8be922921da08c9697411ee5718650eac49d9
+    title: ExxonMobil invests $14.5 billion in Papua New Guinea as the country eyes Asian energy market
+- id: q09
+  set: direct
+  question: What economic data comes out in the holiday-shortened week?
+  relevant:
+  - url: https://www.cnbc.com/investingclub/2026/12/20/3-big-things-were-watching-in-the-holiday-shortened-trading-week-ahead.html
+    title: 3 big things we're watching in the holiday-shortened trading week ahead
+  - url: https://finnhub.io/api/news?id=d0bcd4a61278df4eb999c68a9ca978d835443d1cac9cba352f562af37e1a1a32
+    title: Wall Street Week Ahead
+- id: q10
+  set: direct
+  question: Is Nike heading for its worst year on record?
+  relevant:
+  - url: https://finnhub.io/api/news?id=0ae0f4de61ac50fd137e695d191a16b7f5fa94bf45884047328e331d3fa02dc1
+    title: 'Nike on track for worst year ever: What you need to know'
+- id: q11
+  set: direct
+  question: How would New York City's delivery bill affect Amazon and FedEx?
+  relevant:
+  - url: https://finnhub.io/api/news?id=a96045ee258ee5483b2a1e591265027d707fb32a3f9edafde7d9bc172a38d0f2
+    title: NYC delivery bill vote could force Amazon changes, aid FedEx
+- id: q12
+  set: direct
+  question: What happened at Howard Lutnick's Senate hearing on chip export controls?
+  relevant:
+  - url: https://www.cnbc.com/2026/12/18/howard-lutnick-kalshi-odds-senate-hearing.html
+    title: Prediction market odds of Lutnick leaving Commerce fall after Senate hearing
+- id: q13
+  set: direct
+  question: Why did Micron shares fall after its earnings report?
+  relevant:
+  - url: https://finnhub.io/api/news?id=12486a0c4a902b1f677b32775d9c9ceaa9f593ec310ce141788198e92694eb15
+    title: 'Micron earnings test tech-fueled stock market rally '
+  - url: https://finnhub.io/api/news?id=fcd4536b18b2d01a174821e88bcc7bd488e510badb9965113a614421e0ce30fe
+    title: Nvidia Roars Back (NVDA) 12% as Wall Street Rediscovers Its Appetite for AI
+  - url: https://finnhub.io/api/news?id=d4899b716c81fbd5ba24b455ec820215a66c8d2c6945bb92fc7e90bf6ce74c1e
+    title: S&P 500 Stocks Gapping Down and Falling in Today's Session
+  - url: https://finnhub.io/api/news?id=11bc45e4fd5a918ffacecd9ecb83d3021a726d086e278f936a6e45f76e2dfbe5
+    title: 'S&P 500 Top Movers in Today''s US Session: Gainers and Losers'
+  - url: https://finnhub.io/api/news?id=30c9ea60ea5664782b2d4996bf08e886fdb4c115ea52b436a9d5549b708eb5e3
+    title: 'S&P 500 Top Movers Today: Darden and Charter Lead Gainers, Sandisk and Micron Lead Losers'
+  - url: https://finnhub.io/api/news?id=e366e69bfb1ab5ac8b61a3e21aac84d0439e41e53a16edf91458acf83bbc9ba1
+    title: 'S&P 500 After-Hours Losers: Micron, SanDisk and Dell Decline'
+  - url: https://finnhub.io/api/news?id=ae0917ec3aa439dff9764cd6feffe2dcf1ff5482e532ba4f9e18b199fba3df0d
+    title: S&P 500 Premarket Losers Led by Micron, Sandisk and Coinbase
+  - url: https://finnhub.io/api/news?id=82be1e286cece5191e03f0b6dc6a60998e4fd3087e7403937dfc38ead181cbab
+    title: Wall Street Stretches Its Rally to Three Days as Washington Tightens the Screws on AI Chips
+- id: q14
+  set: direct
+  question: Are lenders getting cautious about financing AI data centers?
+  relevant:
+  - url: https://finnhub.io/api/news?id=1f7ccaf55dab41094599187a11c366410494653b3697b763e697230c0fcae9f5
+    title: Wall Street is growing wary of AI debt. Here’s what it will still finance
+- id: q15
+  set: direct
+  question: How much is AstraZeneca paying for Rhythm's rare obesity drugs?
+  relevant:
+  - url: https://finnhub.io/api/news?id=bcb32bec381a68d5e7a8e3a067d80afb27ec0e747c08142572cd72e3cd78db21
+    title: Why AstraZeneca just bet $11 billion on a tiny corner of the obesity market
+- id: q16
+  set: direct
+  question: Which biopharma stocks does Bank of America like for 2027?
+  relevant:
+  - url: https://finnhub.io/api/news?id=3b41d044f12c0106a8705b2d78d3f7d589194a48cb621247e91cf1f7c88a1c0a
+    title: 'BofA''s Jason Gerberry: Eli Lilly, Teva, United Therapeutics are top 2027 biopharma picks'
+- id: q17
+  set: direct
+  question: How many more Fed rate hikes is the market pricing in, according to Morgan Stanley?
+  relevant:
+  - url: https://finnhub.io/api/news?id=fc285b15eeca14cf10db3f9044b9c9a32817bc12307ade8d934a998c72abe618
+    title: Market already pricing in two additional hikes from the Fed, says Morgan Stanley's Ellen Zentner
+- id: q18
+  set: direct
+  question: Which economist says the Fed is behind the curve and needs three hikes?
+  relevant:
+  - url: https://finnhub.io/api/news?id=9ae190f269b076dda6d845365a0193e6b7d099140d39d19c2b53e4856fbdde6c
+    title: Fed is behind the curve, needs three straight hikes, says BofA's Aditya Bhave
+- id: q19
+  set: direct
+  question: What did the Senate pass on AI chip exports?
+  relevant:
+  - url: https://finnhub.io/api/news?id=82be1e286cece5191e03f0b6dc6a60998e4fd3087e7403937dfc38ead181cbab
+    title: Wall Street Stretches Its Rally to Three Days as Washington Tightens the Screws on AI Chips
+- id: q20
+  set: direct
+  question: How much is BP getting for exiting North Sea production?
+  relevant:
+  - url: https://finnhub.io/api/news?id=a840052aeb5f02ec709899e142ef380b9aae5adb0190ccf86e1298ac192ac764
+    title: BP agrees to $3.6 billion deal to exit North Sea production after more than 60 years
+- id: q21
+  set: direct
+  question: What could BP do with its Iran war windfall?
+  relevant:
+  - url: https://finnhub.io/api/news?id=e098a56657dc736e1d2f87034b69d7419afa55dd206e6b50198080bb6278c697
+    title: BP weathered takeover talk. Now investors want to know what it’ll do with its Iran war windfall
+  - url: https://finnhub.io/api/news?id=a840052aeb5f02ec709899e142ef380b9aae5adb0190ccf86e1298ac192ac764
+    title: BP agrees to $3.6 billion deal to exit North Sea production after more than 60 years
+- id: q22
+  set: direct
+  question: Is the sell-off in bank stocks overdone?
+  relevant:
+  - url: https://finnhub.io/api/news?id=76765bef9a6c096c181873941d420c2bb2a01680c9b7698a54df263c7b584a9e
+    title: Bank sell-off is overdone, buy the dip, says BofA's Ebrahim Poonawala
+- id: q23
+  set: direct
+  question: What is the bull case for Nvidia's valuation?
+  relevant:
+  - url: https://finnhub.io/api/news?id=c175153e9bc62db2f3066eeb80034f60748853697218f249631b5b730e2b87aa
+    title: 'Nvidia: At 8.3x Multiple, This Is Opportunity Of A Lifetime'
+- id: q24
+  set: direct
+  question: Which stock led the Dow's gainers on December 18?
+  relevant:
+  - url: https://finnhub.io/api/news?id=16281d6523e603d0c1bee5d51f1abed1525a2e6bc4e68d8c815523bc03d61de5
+    title: 'Dow Jones Top Gainers in Today''s US Session: Cisco Systems Leads'
+- id: q25
+  set: direct
+  question: What memory deal did Micron sign with Apple?
+  relevant:
+  - url: https://finnhub.io/api/news?id=587cbffbd824148c601cd79ab95cfbc9dae7d3cfd45f8ac221b0c0982e0b3fa5
+    title: Chipmakers Pull Wall Street Off the Mat as Micron Lands an $8.5 Billion Apple Deal
+- id: q26
+  set: direct
+  question: What did Satya Nadella say about AI and the cost of cybersecurity?
+  relevant:
+  - url: https://www.cnbc.com/2026/12/21/microsoft-nadella-ai-cyberattack-defense-costs.html
+    title: Microsoft CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks
+- id: q27
+  set: direct
+  question: Why did the S&P 500 fall into correction territory?
+  relevant:
+  - url: https://finnhub.io/api/news?id=33b1cc680024ca9403e2874b0f616cc6441040f28116cefd5a0d2ce4d44217a9
+    title: S&P 500 Slips Into Correction Territory as Oracle (ORCL) Tries to Calm the AI Funding Nerves
+- id: q28
+  set: direct
+  question: Why did the Dow erase its gain for 2026?
+  relevant:
+  - url: https://finnhub.io/api/news?id=5da25fd701bd7c58cc2e679046e83c995ca717047a869ed13247eae5eaeee286
+    title: The Dow Wipes Out Its 2026 Gain as Hot Core Inflation Overshadows Oracle's Comeback
+- id: q29
+  set: direct
+  question: Are patent expirations hurting Pfizer's 2027 guidance?
+  relevant:
+  - url: https://finnhub.io/api/news?id=85123610e72c06be6b199e3adf5f7ac652d6c39f360eeba65fa28e524bae8f96
+    title: Pfizer's $5 Billion Patent Cliff Bites As 2027 Guidance Disappoints
+- id: q30
+  set: direct
+  question: Is Costco stock overvalued?
+  relevant:
+  - url: https://finnhub.io/api/news?id=4ac6456ba965ca4531f2fcade186fded9e0f4a4fc56d4c106979be559b2d1e9f
+    title: 'Time To Sell Costco: The $500 Billion Ceiling (Rating Downgrade)'
+- id: q31
+  set: direct
+  question: What yield do JPMorgan preferred shares offer?
+  relevant:
+  - url: https://finnhub.io/api/news?id=7127b9d285827c56a978c6a050ded774e337d77352760175b15a7b5b8cdf465b
+    title: 'JPMorgan Chase: Preferred Yields Now Rival Common Stock Earnings Yields'
+- id: q32
+  set: direct
+  question: Why was Mastercard downgraded?
+  relevant:
+  - url: https://finnhub.io/api/news?id=bed785b714b8444845569dfd21148148db1044af6870a8f624a1de2eedd525ab
+    title: 'Mastercard: Wonderful Business, But 34x Earnings Is Too Rich (Rating Downgrade)'
+- id: q33
+  set: direct
+  question: Is AbbVie expensive compared with its own history?
+  relevant:
+  - url: https://finnhub.io/api/news?id=2b415cca1f4974233b01a235445068e4059c4ab31f179290c59f6a9923676b1e
+    title: 'AbbVie: A Drug Portfolio Priced Like A Bond'
+- id: q34
+  set: direct
+  question: What is the 2027 outlook for US bank and financial stocks?
+  relevant:
+  - url: https://finnhub.io/api/news?id=b058a076c58e15c8b3f693ef01c30dc16fd34194f4cbb349e7c9d43e23c8f57c
+    title: 'U.S. Financials 2027 Outlook: Higher Rates, AI Tailwinds, But Risks Are Rising'
+  - url: https://finnhub.io/api/news?id=cc2cca68faece56174d17aa479aacd7a414eb5910b8f36a5c761372e19efb263
+    title: 'Goldman''s Richard Ramsden on banks: Multiples are starting to look more attractive'
+- id: q35
+  set: direct
+  question: What did Starbucks' CEO say about the turnaround plan?
+  relevant:
+  - url: https://finnhub.io/api/news?id=5a95f0c48bea2d40a4e8c0c88f1e4a8505d9ffd19fd901bb1981186fef626673
+    title: Back To Starbucks started as a turnaround plan, now it is a growth plan, says CEO Brian Niccol
+- id: p01
+  set: paraphrased
+  question: Which sneaker company is having a historically bad year?
+  relevant:
+  - url: https://finnhub.io/api/news?id=0ae0f4de61ac50fd137e695d191a16b7f5fa94bf45884047328e331d3fa02dc1
+    title: 'Nike on track for worst year ever: What you need to know'
+- id: p02
+  set: paraphrased
+  question: What did the head of the Commerce Department face from lawmakers?
+  relevant:
+  - url: https://www.cnbc.com/2026/12/18/howard-lutnick-kalshi-odds-senate-hearing.html
+    title: Prediction market odds of Lutnick leaving Commerce fall after Senate hearing
+- id: p03
+  set: paraphrased
+  question: Which British oil major is leaving a mature offshore basin it worked for decades?
+  relevant:
+  - url: https://finnhub.io/api/news?id=a840052aeb5f02ec709899e142ef380b9aae5adb0190ccf86e1298ac192ac764
+    title: BP agrees to $3.6 billion deal to exit North Sea production after more than 60 years
+- id: p04
+  set: paraphrased
+  question: Who thinks the card-payments network is now priced too richly?
+  relevant:
+  - url: https://finnhub.io/api/news?id=bed785b714b8444845569dfd21148148db1044af6870a8f624a1de2eedd525ab
+    title: 'Mastercard: Wonderful Business, But 34x Earnings Is Too Rich (Rating Downgrade)'
+- id: p05
+  set: paraphrased
+  question: Which warehouse retailer might be worth selling on valuation?
+  relevant:
+  - url: https://finnhub.io/api/news?id=4ac6456ba965ca4531f2fcade186fded9e0f4a4fc56d4c106979be559b2d1e9f
+    title: 'Time To Sell Costco: The $500 Billion Ceiling (Rating Downgrade)'
+- id: p06
+  set: paraphrased
+  question: Which memory maker landed a big supply contract with the iPhone company?
+  relevant:
+  - url: https://finnhub.io/api/news?id=587cbffbd824148c601cd79ab95cfbc9dae7d3cfd45f8ac221b0c0982e0b3fa5
+    title: Chipmakers Pull Wall Street Off the Mat as Micron Lands an $8.5 Billion Apple Deal
+- id: p07
+  set: paraphrased
+  question: Which cloud database company tried to reassure investors about paying for its data centers?
+  relevant:
+  - url: https://finnhub.io/api/news?id=33b1cc680024ca9403e2874b0f616cc6441040f28116cefd5a0d2ce4d44217a9
+    title: S&P 500 Slips Into Correction Territory as Oracle (ORCL) Tries to Calm the AI Funding Nerves
+- id: p08
+  set: paraphrased
+  question: Which digital asset has dropped almost half its value this year?
+  relevant:
+  - url: https://www.bloomberg.com/news/articles/2026-12-18/bitcoin-paper-losses-top-400-billion-after-painful-rout
+    title: Bitcoin paper losses top $400 billion after painful rout
+- id: p09
+  set: paraphrased
+  question: Which drugmaker faces a big loss of exclusivity before 2028?
+  relevant:
+  - url: https://finnhub.io/api/news?id=85123610e72c06be6b199e3adf5f7ac652d6c39f360eeba65fa28e524bae8f96
+    title: Pfizer's $5 Billion Patent Cliff Bites As 2027 Guidance Disappoints
+- id: p10
+  set: paraphrased
+  question: What did the Windows maker's chief executive warn about digital security costs?
+  relevant:
+  - url: https://www.cnbc.com/2026/12/21/microsoft-nadella-ai-cyberattack-defense-costs.html
+    title: Microsoft CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks
+- id: o01
+  set: out_of_corpus
+  question: How is the Japanese yen trading against the dollar?
+  relevant: []
+- id: o02
+  set: out_of_corpus
+  question: Are Brazilian government bonds rallying?
+  relevant: []
+- id: o03
+  set: out_of_corpus
+  question: What is happening in the UK housing market?
+  relevant: []
+- id: o04
+  set: out_of_corpus
+  question: Is OPEC planning new production cuts?
+  relevant: []
+- id: o05
+  set: out_of_corpus
+  question: Why are wheat prices rising?
+  relevant: []
+- id: o06
+  set: out_of_corpus
+  question: How are Toyota's electric vehicle sales doing?
+  relevant: []
+- id: o07
+  set: out_of_corpus
+  question: What did Shopify report last quarter?
+  relevant: []
+- id: o08
+  set: out_of_corpus
+  question: Where are copper prices headed?
+  relevant: []
+- id: o09
+  set: out_of_corpus
+  question: Which Indian IPOs are coming up?
+  relevant: []
+- id: o10
+  set: out_of_corpus
+  question: How many subscribers did Spotify add?
+  relevant: []

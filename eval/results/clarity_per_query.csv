@@ -1,0 +1,41 @@
+query,has_history,label,score,predicted
+What are the main risks to tech stocks right now?,False,clear,100,clear
+What is the Federal Reserve doing about inflation?,False,clear,97,clear
+How did Micron stock react to its latest earnings?,False,clear,100,clear
+Why is Nike stock down this year?,False,clear,100,clear
+What's the sentiment on energy and oil stocks?,False,clear,100,clear
+Which sectors show the most positive sentiment?,False,clear,97,clear
+Is Costco overvalued after its recent rally?,False,clear,100,clear
+What are analysts saying about Eli Lilly's obesity drugs?,False,clear,100,clear
+How are bank stocks expected to perform in 2027?,False,clear,100,clear
+What deal did BP make in the North Sea?,False,clear,90,clear
+Explain the recent sell-off in semiconductor stocks,False,clear,100,clear
+Compare Pfizer and AbbVie's outlooks,False,clear,97,clear
+What is happening with Nvidia's CEO situation?,False,clear,100,clear
+How are rising interest rates affecting dividend stocks?,False,clear,100,clear
+What did Microsoft's CEO say about AI and cybersecurity?,False,clear,100,clear
+Is the S&P 500 in a correction?,False,clear,97,clear
+AAPL outlook for next year?,False,clear,85,clear
+What is driving Bitcoin's decline?,False,clear,97,clear
+What about energy?,True,clear,80,clear
+Why did that happen?,True,clear,80,clear
+How does that compare to last quarter?,True,clear,100,clear
+And the healthcare sector?,True,clear,90,clear
+stocks?,False,vague,50,vague
+what's going on,False,vague,35,vague
+tell me more,False,vague,35,vague
+news,False,vague,0,vague
+anything interesting?,False,vague,10,vague
+help,False,vague,20,vague
+asdfgh qwerty,False,vague,15,vague
+what about it,False,vague,35,vague
+is it good?,False,vague,40,vague
+markets,False,vague,45,vague
+give me some stuff on things,False,vague,20,vague
+what should I buy,False,vague,40,vague
+hello,False,vague,15,vague
+why?,False,vague,35,vague
+the economy,False,vague,45,vague
+up or down,False,vague,20,vague
+ok,True,vague,30,vague
+hmm,True,vague,15,vague

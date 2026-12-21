@@ -1,31 +1,43 @@
 # Gradio interface for Financial News RAG System
 
 # pyrefly: ignore [missing-import]
-import gradio as gr
-# pyrefly: ignore [missing-import]
-from gradio.themes.utils import colors, fonts, sizes
-# pyrefly: ignore [missing-import]
-from langchain_community.vectorstores import Chroma
-# pyrefly: ignore [missing-import]
-from langchain_community.embeddings import HuggingFaceEmbeddings
-# pyrefly: ignore [missing-import]
-from langchain_core.messages import HumanMessage, AIMessage
 import functools
 import html
-import time
+
 # pyrefly: ignore [missing-import]
 import json
+
 # pyrefly: ignore [missing-import]
 import os
+import time
+
 # pyrefly: ignore [missing-import]
 import uuid
+
 # pyrefly: ignore [missing-import]
 from collections import Counter, defaultdict
+
 # pyrefly: ignore [missing-import]
 from datetime import datetime, timedelta
+
+import gradio as gr
+
+# pyrefly: ignore [missing-import]
+from gradio.themes.utils import colors, fonts, sizes
+
+# pyrefly: ignore [missing-import]
+from langchain_community.embeddings import HuggingFaceEmbeddings
+
+# pyrefly: ignore [missing-import]
+from langchain_community.vectorstores import Chroma
+
+# pyrefly: ignore [missing-import]
+from langchain_core.messages import AIMessage, HumanMessage
+
+import graph
+
 # pyrefly: ignore [missing-import]
 from config_loader import get_config
-import graph
 from query_clarity import score_query_clarity
 
 # Load configuration
@@ -86,7 +98,7 @@ def format_date(date_str):
         else:
             date_obj = datetime.strptime(date_str[:10], '%Y-%m-%d')
         return date_obj.strftime('%m/%d/%Y')
-    except:
+    except Exception:
         return date_str
 
 
@@ -150,7 +162,7 @@ def get_index_stats():
     """Get statistics about the index."""
     try:
         articles_file = config.get('paths', 'articles_file')
-        with open(articles_file, "r", encoding="utf-8") as f:
+        with open(articles_file, encoding="utf-8") as f:
             articles = json.load(f)
 
         num_articles = len(articles)
@@ -187,7 +199,7 @@ def get_index_stats():
             "chunks": est_chunks,
             "date_range": date_range
         }
-    except:
+    except Exception:
         return {
             "articles": "N/A",
             "sources": "N/A",
@@ -200,7 +212,7 @@ def get_overall_sentiment_stats():
     """Calculate overall sentiment distribution across all articles by sector."""
     try:
         articles_file = config.get('paths', 'articles_file')
-        with open(articles_file, "r", encoding="utf-8") as f:
+        with open(articles_file, encoding="utf-8") as f:
             articles = json.load(f)
 
         # Group by sector
@@ -237,7 +249,7 @@ def count_unique_sources(docs):
     """Count unique sources and return source names."""
     seen_urls = set()
     source_names = []
-    for doc, score in docs:
+    for doc, _score in docs:
         url = doc.metadata.get("url", "")
         if url and url not in seen_urls:
             seen_urls.add(url)

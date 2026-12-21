@@ -1,0 +1,51 @@
+# Hand-labeled test set for the query clarity gate (query_clarity.py).
+# label: "clear" = a reasonable analyst could answer it from financial news as written;
+#        "vague" = it needs a clarifying question first.
+# has_history: true means the conversation already has an answered turn, so a short
+#              follow-up can be resolved from context.
+# Labels were written by hand before running the scorer, and were not tuned to its rules.
+queries:
+  # --- clear, first turn ---
+  - {query: "What are the main risks to tech stocks right now?", label: clear, has_history: false}
+  - {query: "What is the Federal Reserve doing about inflation?", label: clear, has_history: false}
+  - {query: "How did Micron stock react to its latest earnings?", label: clear, has_history: false}
+  - {query: "Why is Nike stock down this year?", label: clear, has_history: false}
+  - {query: "What's the sentiment on energy and oil stocks?", label: clear, has_history: false}
+  - {query: "Which sectors show the most positive sentiment?", label: clear, has_history: false}
+  - {query: "Is Costco overvalued after its recent rally?", label: clear, has_history: false}
+  - {query: "What are analysts saying about Eli Lilly's obesity drugs?", label: clear, has_history: false}
+  - {query: "How are bank stocks expected to perform in 2027?", label: clear, has_history: false}
+  - {query: "What deal did BP make in the North Sea?", label: clear, has_history: false}
+  - {query: "Explain the recent sell-off in semiconductor stocks", label: clear, has_history: false}
+  - {query: "Compare Pfizer and AbbVie's outlooks", label: clear, has_history: false}
+  - {query: "What is happening with Nvidia's CEO situation?", label: clear, has_history: false}
+  - {query: "How are rising interest rates affecting dividend stocks?", label: clear, has_history: false}
+  - {query: "What did Microsoft's CEO say about AI and cybersecurity?", label: clear, has_history: false}
+  - {query: "Is the S&P 500 in a correction?", label: clear, has_history: false}
+  - {query: "AAPL outlook for next year?", label: clear, has_history: false}
+  - {query: "What is driving Bitcoin's decline?", label: clear, has_history: false}
+  # --- clear follow-ups (answerable because of the previous turn) ---
+  - {query: "What about energy?", label: clear, has_history: true}
+  - {query: "Why did that happen?", label: clear, has_history: true}
+  - {query: "How does that compare to last quarter?", label: clear, has_history: true}
+  - {query: "And the healthcare sector?", label: clear, has_history: true}
+  # --- vague, first turn ---
+  - {query: "stocks?", label: vague, has_history: false}
+  - {query: "what's going on", label: vague, has_history: false}
+  - {query: "tell me more", label: vague, has_history: false}
+  - {query: "news", label: vague, has_history: false}
+  - {query: "anything interesting?", label: vague, has_history: false}
+  - {query: "help", label: vague, has_history: false}
+  - {query: "asdfgh qwerty", label: vague, has_history: false}
+  - {query: "what about it", label: vague, has_history: false}
+  - {query: "is it good?", label: vague, has_history: false}
+  - {query: "markets", label: vague, has_history: false}
+  - {query: "give me some stuff on things", label: vague, has_history: false}
+  - {query: "what should I buy", label: vague, has_history: false}
+  - {query: "hello", label: vague, has_history: false}
+  - {query: "why?", label: vague, has_history: false}
+  - {query: "the economy", label: vague, has_history: false}
+  - {query: "up or down", label: vague, has_history: false}
+  # --- vague even with history ---
+  - {query: "ok", label: vague, has_history: true}
+  - {query: "hmm", label: vague, has_history: true}

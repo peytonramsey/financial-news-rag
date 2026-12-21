@@ -18,9 +18,9 @@ functions and have graph.py's nodes see the patched version.
 
 from typing import Literal
 
-from langgraph.graph import StateGraph, START, END, MessagesState
-from langgraph.checkpoint.memory import MemorySaver
 from langchain_core.messages import trim_messages
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, MessagesState, StateGraph
 
 from config_loader import get_config
 

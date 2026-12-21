@@ -1,11 +1,13 @@
 # Sentiment scoring for financial news using FinBERT
 
 # pyrefly: ignore [missing-import]
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
-# pyrefly: ignore [missing-import]
-import torch
 # pyrefly: ignore [missing-import]
 import numpy as np
+
+# pyrefly: ignore [missing-import]
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
 from config_loader import get_config
 
 config = get_config()

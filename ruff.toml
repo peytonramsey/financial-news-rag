@@ -1,0 +1,12 @@
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv", "data", "eval/.cache"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+# Long lines left are prompt text and HTML templates inside string literals;
+# wrapping them would change what the model or the browser receives.
+ignore = ["E501"]
+
+[format]
+quote-style = "preserve"

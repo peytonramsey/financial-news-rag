@@ -1,0 +1,7 @@
+sector,positive,neutral,negative,n
+Energy,4,3,1,8
+Consumer,0,6,4,10
+Healthcare,5,4,3,12
+General Market,7,6,7,20
+Financial,6,13,6,25
+Technology,8,5,12,25

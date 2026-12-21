@@ -1,0 +1,56 @@
+id,set,question,n_relevant,hit_at_1,hit_at_5,recall_at_5,reciprocal_rank,best_similarity_pct,grade,top_result
+q01,direct,How much have Bitcoin holders lost on paper after the crypto sell-off?,1,1,1,1.0,1.0,64.7,sufficient,Bitcoin paper losses top $400 billion after painful rout
+q02,direct,Did the Treasury Secretary talk to Nvidia's board about national security?,1,1,1,1.0,1.0,72.4,sufficient,"Bessent spoke to Nvidia board on security, company tells Senator"
+q03,direct,What is STMicroelectronics doing to get into the laser business?,1,1,1,1.0,1.0,58.6,sufficient,"STMicro acquires tech and R&D from Almae, signs deal with AWS"
+q04,direct,Why are footwear stocks lagging even though running shoe demand is strong?,2,1,1,1.0,1.0,82.0,sufficient,The rise of $200 running shoes
+q05,direct,Could Eli Lilly's weight-loss pills make it the next Nvidia?,1,1,1,1.0,1.0,79.5,sufficient,"This Investor thinks Eli Lilly could be the next Nvidia, as demand for weight-loss drugs expands"
+q06,direct,What does Dan Ives think about Jensen Huang staying on as Nvidia CEO?,1,1,1,1.0,1.0,78.1,sufficient,"Nvidia is better off keeping Jensen Huang as CEO, Dan Ives says"
+q07,direct,How can wealthy investors use market swings to cut their tax bill?,1,1,1,1.0,1.0,68.1,sufficient,How wealthy investors use stock-market volatility to save on taxes
+q08,direct,When will Exxon's Papua New Guinea LNG project start producing?,2,1,1,1.0,1.0,77.3,sufficient,ExxonMobil says first LNG from Papua New Guinea project expected by 2031
+q09,direct,What economic data comes out in the holiday-shortened week?,2,1,1,1.0,1.0,54.9,sufficient,3 big things we're watching in the holiday-shortened trading week ahead
+q10,direct,Is Nike heading for its worst year on record?,1,1,1,1.0,1.0,66.6,sufficient,Nike on track for worst year ever: What you need to know
+q11,direct,How would New York City's delivery bill affect Amazon and FedEx?,1,1,1,1.0,1.0,73.0,sufficient,"NYC delivery bill vote could force Amazon changes, aid FedEx"
+q12,direct,What happened at Howard Lutnick's Senate hearing on chip export controls?,1,1,1,1.0,1.0,61.7,sufficient,Prediction market odds of Lutnick leaving Commerce fall after Senate hearing
+q13,direct,Why did Micron shares fall after its earnings report?,8,1,1,0.6,1.0,69.2,sufficient,Micron earnings test tech-fueled stock market rally 
+q14,direct,Are lenders getting cautious about financing AI data centers?,1,1,1,1.0,1.0,75.1,sufficient,Wall Street is growing wary of AI debt. Here’s what it will still finance
+q15,direct,How much is AstraZeneca paying for Rhythm's rare obesity drugs?,1,1,1,1.0,1.0,80.0,sufficient,Why AstraZeneca just bet $11 billion on a tiny corner of the obesity market
+q16,direct,Which biopharma stocks does Bank of America like for 2027?,1,1,1,1.0,1.0,64.0,sufficient,"BofA's Jason Gerberry: Eli Lilly, Teva, United Therapeutics are top 2027 biopharma picks"
+q17,direct,"How many more Fed rate hikes is the market pricing in, according to Morgan Stanley?",1,1,1,1.0,1.0,59.4,sufficient,"Market already pricing in two additional hikes from the Fed, says Morgan Stanley's Ellen Zentner"
+q18,direct,Which economist says the Fed is behind the curve and needs three hikes?,1,1,1,1.0,1.0,63.0,sufficient,"Fed is behind the curve, needs three straight hikes, says BofA's Aditya Bhave"
+q19,direct,What did the Senate pass on AI chip exports?,1,1,1,1.0,1.0,50.0,sufficient,Wall Street Stretches Its Rally to Three Days as Washington Tightens the Screws on AI Chips
+q20,direct,How much is BP getting for exiting North Sea production?,1,1,1,1.0,1.0,69.6,sufficient,BP agrees to $3.6 billion deal to exit North Sea production after more than 60 years
+q21,direct,What could BP do with its Iran war windfall?,2,1,1,1.0,1.0,73.4,sufficient,BP weathered takeover talk. Now investors want to know what it’ll do with its Iran war windfall
+q22,direct,Is the sell-off in bank stocks overdone?,1,1,1,1.0,1.0,65.6,sufficient,"Bank sell-off is overdone, buy the dip, says BofA's Ebrahim Poonawala"
+q23,direct,What is the bull case for Nvidia's valuation?,1,1,1,1.0,1.0,60.8,sufficient,"Nvidia: At 8.3x Multiple, This Is Opportunity Of A Lifetime"
+q24,direct,Which stock led the Dow's gainers on December 18?,1,1,1,1.0,1.0,60.3,sufficient,Dow Jones Top Gainers in Today's US Session: Cisco Systems Leads
+q25,direct,What memory deal did Micron sign with Apple?,1,1,1,1.0,1.0,73.1,sufficient,Chipmakers Pull Wall Street Off the Mat as Micron Lands an $8.5 Billion Apple Deal
+q26,direct,What did Satya Nadella say about AI and the cost of cybersecurity?,1,1,1,1.0,1.0,58.4,sufficient,Microsoft CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks
+q27,direct,Why did the S&P 500 fall into correction territory?,1,1,1,1.0,1.0,60.0,sufficient,S&P 500 Slips Into Correction Territory as Oracle (ORCL) Tries to Calm the AI Funding Nerves
+q28,direct,Why did the Dow erase its gain for 2026?,1,1,1,1.0,1.0,65.7,sufficient,The Dow Wipes Out Its 2026 Gain as Hot Core Inflation Overshadows Oracle's Comeback
+q29,direct,Are patent expirations hurting Pfizer's 2027 guidance?,1,1,1,1.0,1.0,69.3,sufficient,Pfizer's $5 Billion Patent Cliff Bites As 2027 Guidance Disappoints
+q30,direct,Is Costco stock overvalued?,1,1,1,1.0,1.0,61.2,sufficient,Time To Sell Costco: The $500 Billion Ceiling (Rating Downgrade)
+q31,direct,What yield do JPMorgan preferred shares offer?,1,1,1,1.0,1.0,71.6,sufficient,JPMorgan Chase: Preferred Yields Now Rival Common Stock Earnings Yields
+q32,direct,Why was Mastercard downgraded?,1,1,1,1.0,1.0,60.3,sufficient,"Mastercard: Wonderful Business, But 34x Earnings Is Too Rich (Rating Downgrade)"
+q33,direct,Is AbbVie expensive compared with its own history?,1,1,1,1.0,1.0,66.4,sufficient,AbbVie: A Drug Portfolio Priced Like A Bond
+q34,direct,What is the 2027 outlook for US bank and financial stocks?,2,1,1,0.5,1.0,75.1,sufficient,"U.S. Financials 2027 Outlook: Higher Rates, AI Tailwinds, But Risks Are Rising"
+q35,direct,What did Starbucks' CEO say about the turnaround plan?,1,1,1,1.0,1.0,73.5,sufficient,"Back To Starbucks started as a turnaround plan, now it is a growth plan, says CEO Brian Niccol"
+p01,paraphrased,Which sneaker company is having a historically bad year?,1,1,1,1.0,1.0,54.5,sufficient,Nike on track for worst year ever: What you need to know
+p02,paraphrased,What did the head of the Commerce Department face from lawmakers?,1,1,1,1.0,1.0,30.2,insufficient,Prediction market odds of Lutnick leaving Commerce fall after Senate hearing
+p03,paraphrased,Which British oil major is leaving a mature offshore basin it worked for decades?,1,0,1,1.0,0.5,38.1,insufficient,ExxonMobil says first LNG from Papua New Guinea project expected by 2031
+p04,paraphrased,Who thinks the card-payments network is now priced too richly?,1,1,1,1.0,1.0,49.5,sufficient,"Mastercard: Wonderful Business, But 34x Earnings Is Too Rich (Rating Downgrade)"
+p05,paraphrased,Which warehouse retailer might be worth selling on valuation?,1,0,1,1.0,0.5,37.9,insufficient,Albertson's: Sales & Balance Sheet Deterioration Concerns (Rating Downgrade)
+p06,paraphrased,Which memory maker landed a big supply contract with the iPhone company?,1,1,1,1.0,1.0,57.0,sufficient,Chipmakers Pull Wall Street Off the Mat as Micron Lands an $8.5 Billion Apple Deal
+p07,paraphrased,Which cloud database company tried to reassure investors about paying for its data centers?,1,0,1,1.0,0.5,51.1,sufficient,Wall Street is growing wary of AI debt. Here’s what it will still finance
+p08,paraphrased,Which digital asset has dropped almost half its value this year?,1,0,0,0.0,0.0,47.8,sufficient,3 Worrying Signs For Stock Market Bulls
+p09,paraphrased,Which drugmaker faces a big loss of exclusivity before 2028?,1,0,1,1.0,0.3333333333333333,56.6,sufficient,"BofA's Jason Gerberry: Eli Lilly, Teva, United Therapeutics are top 2027 biopharma picks"
+p10,paraphrased,What did the Windows maker's chief executive warn about digital security costs?,1,1,1,1.0,1.0,47.7,sufficient,Microsoft CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks
+o01,out_of_corpus,How is the Japanese yen trading against the dollar?,0,,,,,30.6,insufficient,JPMorgan Chase: Preferred Yields Now Rival Common Stock Earnings Yields
+o02,out_of_corpus,Are Brazilian government bonds rallying?,0,,,,,37.4,insufficient,"Dr. Oz missed ethics deadline, sold hospital bonds on day of federal funding announcement"
+o03,out_of_corpus,What is happening in the UK housing market?,0,,,,,41.6,sufficient,3 big things we're watching in the holiday-shortened trading week ahead
+o04,out_of_corpus,Is OPEC planning new production cuts?,0,,,,,35.6,insufficient,BP agrees to $3.6 billion deal to exit North Sea production after more than 60 years
+o05,out_of_corpus,Why are wheat prices rising?,0,,,,,35.6,insufficient,3 big things we're watching in the holiday-shortened trading week ahead
+o06,out_of_corpus,How are Toyota's electric vehicle sales doing?,0,,,,,30.9,insufficient,"Electrovaya: Disappointing Results And Outlook, But Upgrading On Valuation; Hold"
+o07,out_of_corpus,What did Shopify report last quarter?,0,,,,,41.8,sufficient,Nike is set to report earnings after the bell. Here's what to expect
+o08,out_of_corpus,Where are copper prices headed?,0,,,,,39.9,insufficient,"A new cyclical bull market just started in November, says Morgan Stanley's Mike Wilson"
+o09,out_of_corpus,Which Indian IPOs are coming up?,0,,,,,44.9,sufficient,"Another hot IPO is fast-tracked into the Nasdaq 100 — plus, Micron moves up the AI food chain"
+o10,out_of_corpus,How many subscribers did Spotify add?,0,,,,,26.0,insufficient,Why AstraZeneca just bet $11 billion on a tiny corner of the obesity market

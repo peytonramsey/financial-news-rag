@@ -27,12 +27,15 @@ jobs:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
         run: python ingest_curated.py
 
-      - name: Push updated data to HF Spaces
+      - name: Deploy snapshot to HF Spaces
+        # Push a single commit with no history. The Space only needs what the Dockerfile
+        # copies, and Hugging Face rejects binary files (the README figures) pushed without
+        # LFS/Xet, so docs/, eval/ and tests/ stay on GitHub.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hf-deploy
+          git rm -r -q --cached docs eval tests .github
           git add -f data/
-          git diff --staged --quiet && echo "No new articles to commit" || (
-            git commit -m "Weekly article refresh $(date -u +%Y-%m-%d)" &&
-            git push --force https://user:${{ secrets.HF_TOKEN }}@huggingface.co/spaces/peytonramsey/financial-news-analyst-rag main
-          )
+          git commit -q -m "Weekly article refresh $(date -u +%Y-%m-%d) from ${GITHUB_SHA::7}"
+          git push --force https://user:${{ secrets.HF_TOKEN }}@huggingface.co/spaces/peytonramsey/financial-news-analyst-rag hf-deploy:main

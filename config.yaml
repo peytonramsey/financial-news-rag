@@ -75,9 +75,6 @@ sector_quotas:
 # RAG Query Configuration
 rag:
   default_num_sources: 5
-  min_sources: 3
-  max_sources: 10
-  enable_query_expansion: true
 
   # Similarity scoring
   similarity_distance_divisor: 2  # Used in: (1 - score / divisor) * 100
@@ -96,10 +93,6 @@ query_clarity:
   enabled: true
   min_score: 80          # 0-100; tune empirically
   follow_up_bonus: 15    # credit for short follow-ups once a conversation has an answered turn
-
-# MLflow Configuration
-mlflow:
-  experiment_name: "financial-news-rag"
 
 # Batch Processing
 batch:
